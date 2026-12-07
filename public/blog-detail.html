@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Article | 鲁三发</title>
+    <meta name="description" content="鲁三发的博客文章详情">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="sky-bg"></div>
+<div class="swirls"></div>
+<div class="brush"></div>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<canvas id="particles"></canvas>
+
+<nav class="site-nav-fixed">
+    <a href="index.html" class="logo-text">LU<span>/</span>SANFA</a>
+    <div class="nav-right">
+        <div class="nav-links">
+            <a href="index.html" data-i18n="nav.home">首页</a>
+            <a href="blog.html" class="active" data-i18n="nav.blog">博客</a>
+            <a href="about.html" data-i18n="nav.about">关于</a>
+        </div>
+        <div class="lang-switch">
+            <a href="#" data-lang-switch="zh" class="on">中</a>
+            <span class="sep">/</span>
+            <a href="#" data-lang-switch="en">EN</a>
+        </div>
+    </div>
+</nav>
+
+<main class="article-main">
+    <a href="blog.html" class="back-link" data-i18n="detail.backBlog">← 返回博客</a>
+    <article id="article-container">
+        <p class="loading" data-i18n="common.loading">加载中...</p>
+    </article>
+</main>
+
+<footer class="site-footer">
+    <div data-i18n="footer.copyright">© Lu Sanfa</div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="main.js"></script>
+<script>
+    var params = new URLSearchParams(window.location.search);
+    var slug = params.get('slug');
+    if (slug) {
+        loadArticle(slug);
+    } else {
+        document.getElementById('article-container').innerHTML = '<p class="loading">' + (window.t ? window.t('detail.noArticle') : '未指定文章') + '</p>';
+    }
+</script>
+</body>
+</html>

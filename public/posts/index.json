@@ -1,0 +1,12 @@
+[
+  {
+    "slug": "test-post-af2a",
+    "title": "Test Post",
+    "excerpt": "# Test`nHello world",
+    "tags": [
+      "test"
+    ],
+    "date": "2026-12-04",
+    "filename": "test-post-af2a.json"
+  }
+]

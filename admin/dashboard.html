@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鲁三发 · 管理后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+            background: #f5f7fa;
+            color: #1a1a2e;
+            min-height: 100vh;
+        }
+        .admin-header {
+            background: #4f46e5;
+            color: #fff;
+            padding: 20px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .admin-header h1 { font-size: 1.3rem; font-weight: 600; }
+        .admin-header a {
+            color: #fff;
+            text-decoration: none;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        .admin-header a:hover { opacity: 1; }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: #4f46e5; color: #fff; }
+        .btn-primary:hover { background: #4338ca; transform: translateY(-1px); }
+        .btn-danger { background: #ef4444; color: #fff; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-secondary { background: #e5e7eb; color: #374151; }
+        .btn-secondary:hover { background: #d1d5db; }
+        .btn-sm { padding: 6px 14px; font-size: 0.85rem; }
+
+        .posts-table {
+            width: 100%;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .posts-table th, .posts-table td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .posts-table th {
+            background: #f9fafb;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .posts-table tr:last-child td { border-bottom: none; }
+        .posts-table tr:hover { background: #f9fafb; }
+        .post-title-cell { font-weight: 500; color: #1a1a2e; }
+        .post-date-cell { color: #6b7280; font-size: 0.9rem; }
+        .actions-cell { display: flex; gap: 8px; }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+            background: #fff;
+            border-radius: 12px;
+        }
+        .empty-state p { font-size: 1.1rem; margin-bottom: 20px; }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 1000;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            overflow-y: auto;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: #fff;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 800px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .modal-header h2 { font-size: 1.3rem; }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+        .close-btn:hover { color: #1a1a2e; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #374151;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .editor-area {
+            min-height: 300px;
+            font-family: "Consolas", "Monaco", monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+        }
+
+        .preview-area {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .preview-area h1 { font-size: 1.5rem; margin-bottom: 12px; }
+        .preview-area h2 { font-size: 1.2rem; margin: 16px 0 8px; }
+        .preview-area h3 { font-size: 1.05rem; margin: 12px 0 6px; }
+        .preview-area p { margin-bottom: 12px; line-height: 1.7; }
+        .preview-area code {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+        .preview-area pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 12px;
+        }
+        .preview-area pre code { background: none; padding: 0; }
+        .preview-area blockquote {
+            border-left: 4px solid #4f46e5;
+            padding: 8px 16px;
+            margin: 12px 0;
+            color: #6b7280;
+            background: #f3f4f6;
+            border-radius: 0 8px 8px 0;
+        }
+        .preview-area ul, .preview-area ol {
+            padding-left: 24px;
+            margin-bottom: 12px;
+        }
+        .preview-area a { color: #4f46e5; text-decoration: underline; }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .tab {
+            padding: 8px 20px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+        .tab.active {
+            color: #4f46e5;
+            border-bottom-color: #4f46e5;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 14px 24px;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 500;
+            z-index: 2000;
+            transform: translateX(120%);
+            transition: transform 0.3s;
+        }
+        .toast.show { transform: translateX(0); }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            .form-row { grid-template-columns: 1fr; }
+            .posts-table { font-size: 0.85rem; }
+            .posts-table th, .posts-table td { padding: 10px 12px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="admin-header">
+        <h1>鲁三发 · 管理后台</h1>
+        <a href="/public/index.html" target="_blank">View Site →</a>
+    </header>
+
+    <div class="container">
+        <div class="toolbar">
+            <h2 style="font-size:1.2rem;">Blog Posts</h2>
+            <button class="btn btn-primary" onclick="openCreateModal(1)">+ New Post</button>
+        </div>
+
+        <div id="posts-container">
+            <p style="color:#6b7280;">Loading...</p>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modal-title">New Post</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="post-form" onsubmit="savePost(event)">
+                <input type="hidden" id="edit-slug">
+
+                <div class="form-group">
+                    <label>Title *</label>
+                    <input type="text" id="post-title" required placeholder="Enter post title">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Slug (auto-generated if empty)</label>
+                        <input type="text" id="post-slug" placeholder="my-post-slug">
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="post-date">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Excerpt</label>
+                    <textarea id="post-excerpt" rows="2" placeholder="Brief summary..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Tags (comma separated)</label>
+                    <input type="text" id="post-tags" placeholder="e.g. tech, java, tutorial">
+                </div>
+
+                <div class="form-group">
+                    <label>Content (Markdown) *</label>
+                    <div class="tabs">
+                        <div class="tab active" onclick="switchTab('editor')">Editor</div>
+                        <div class="tab" onclick="switchTab('preview')">Preview</div>
+                    </div>
+                    <div id="tab-editor">
+                        <textarea id="post-content" class="editor-area" rows="12" required placeholder="# Hello World&#10;&#10;Write your post in Markdown..."></textarea>
+                    </div>
+                    <div id="tab-preview" style="display:none;">
+                        <div id="preview-area" class="preview-area">Switch to Preview tab after typing content...</div>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:24px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        const API = '/api/posts';
+
+        document.getElementById('post-date').valueAsDate = new Date();
+
+        async function loadPosts() {
+            const container = document.getElementById('posts-container');
+            try {
+                const res = await fetch(API);
+                const posts = await res.json();
+                if (posts.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><p>No posts yet. Create your first one!</p><button class="btn btn-primary" onclick="openCreateModal()">+ New Post</button></div>';
+                    return;
+                }
+                let html = '<table class="posts-table"><thead><tr>' +
+                    '<th>Title</th><th>Date</th><th>Tags</th><th>Actions</th>' +
+                    '</tr></thead><tbody>';
+                posts.forEach(p => {
+                    const tags = (p.tags || []).map(t => '<span class="tag">' + t + '</span>').join(' ');
+                    html += '<tr>' +
+                        '<td class="post-title-cell">' + escapeHtml(p.title) + '</td>' +
+                        '<td class="post-date-cell">' + escapeHtml(p.date) + '</td>' +
+                        '<td>' + tags + '</td>' +
+                        '<td class="actions-cell">' +
+                        '<button class="btn btn-secondary btn-sm" onclick="editPost(\'' + p.slug + '\')">Edit</button>' +
+                        '<button class="btn btn-danger btn-sm" onclick="deletePost(\'' + p.slug + '\')">Delete</button>' +
+                        '</td></tr>';
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            } catch (e) {
+                container.innerHTML = '<p style="color:#ef4444;">Failed to load: ' + e.message + '</p>';
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
+        function openCreateModal() {
+            document.getElementById('modal-title').textContent = 'New Post';
+            document.getElementById('post-form').reset();
+            document.getElementById('edit-slug').value = '';
+            document.getElementById('post-date').valueAsDate = new Date();
+            document.getElementById('modal-overlay').classList.add('active');
+        }
+
+        async function editPost(slug) {
+            try {
+                const res = await fetch(API + '/' + slug);
+                const post = await res.json();
+                document.getElementById('modal-title').textContent = 'Edit Post';
+                document.getElementById('edit-slug').value = slug;
+                document.getElementById('post-title').value = post.title;
+                document.getElementById('post-slug').value = slug;
+                document.getElementById('post-date').value = post.date;
+                document.getElementById('post-excerpt').value = post.excerpt || '';
+                document.getElementById('post-tags').value = (post.tags || []).join(', ');
+                document.getElementById('post-content').value = post.content;
+                document.getElementById('modal-overlay').classList.add('active');
+            } catch (e) {
+                showToast('Failed to load post', 'error');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.remove('active');
+        }
+
+        async function savePost(e) {
+            e.preventDefault();
+            const slug = document.getElementById('edit-slug').value;
+            const data = {
+                title: document.getElementById('post-title').value,
+                slug: document.getElementById('post-slug').value,
+                date: document.getElementById('post-date').value,
+                excerpt: document.getElementById('post-excerpt').value,
+                tags: document.getElementById('post-tags').value,
+                content: document.getElementById('post-content').value
+            };
+
+            try {
+                const url = slug ? API + '/' + slug : API;
+                const res = await fetch(url, {
+                    method: slug ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    showToast(slug ? 'Updated!' : 'Created!', 'success');
+                    closeModal();
+                    loadPosts();
+                } else {
+                    showToast(result.error || 'Failed', 'error');
+                }
+            } catch (err) {
+                showToast('Error: ' + err.message, 'error');
+            }
+        }
+
+        async function deletePost(slug) {
+            if (!confirm('Delete this post?')) return;
+            try {
+                const res = await fetch(API + '/' + slug, { method: 'DELETE' });
+                const result = await res.json();
+                if (result.success) {
+                    showToast('Deleted!', 'success');
+                    loadPosts();
+                }
+            } catch (e) {
+                showToast('Failed to delete', 'error');
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-editor').style.display = 'none';
+            document.getElementById('tab-preview').style.display = 'none';
+
+            if (tab === 'editor') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                document.getElementById('tab-editor').style.display = 'block';
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                document.getElementById('tab-preview').style.display = 'block';
+                const content = document.getElementById('post-content').value;
+                document.getElementById('preview-area').innerHTML = marked.parse(content);
+            }
+        }
+
+        function showToast(msg, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = 'toast ' + type + ' show';
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        document.getElementById('modal-overlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        loadPosts();
+    </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "site-admin",
+  "version": "1.0.0",
+  "description": "Local admin panel for blog management",
+  "private": true,
+  "main": "server.js",
+  "dependencies": {
+    "express": "^4.19.2",
+    "marked": "^12.0.2"
+  }
+}

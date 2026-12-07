@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog | 鲁三发</title>
+    <meta name="description" content="鲁三发的技术博客文章列表">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="sky-bg"></div>
+<div class="swirls"></div>
+<div class="brush"></div>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<canvas id="particles"></canvas>
+
+<nav class="site-nav-fixed">
+    <a href="index.html" class="logo-text">LU<span>/</span>SANFA</a>
+    <div class="nav-right">
+        <div class="nav-links">
+            <a href="index.html" data-i18n="nav.home">首页</a>
+            <a href="blog.html" class="active" data-i18n="nav.blog">博客</a>
+            <a href="about.html" data-i18n="nav.about">关于</a>
+        </div>
+        <div class="lang-switch">
+            <a href="#" data-lang-switch="zh" class="on">中</a>
+            <span class="sep">/</span>
+            <a href="#" data-lang-switch="en">EN</a>
+        </div>
+    </div>
+</nav>
+
+<section class="page-heading">
+    <div class="hero-tag" data-i18n="blog.heroTag">全部文章</div>
+    <h1><span class="accent" data-i18n="nav.blog">博客</span></h1>
+    <div class="hero-meta">
+        <div class="scroll-hint">
+            <span class="line"></span>
+            <span data-i18n="blog.browse">浏览</span>
+        </div>
+    </div>
+</section>
+
+<main class="page-main">
+    <div class="blog-controls">
+        <input type="text" id="search-input" data-i18n-placeholder="blog.searchPh" placeholder="搜索文章..." class="search-input">
+        <select id="tag-filter" class="tag-filter">
+            <option value="" data-i18n="blog.allTags">全部标签</option>
+        </select>
+    </div>
+
+    <div id="all-posts" class="post-cards-grid">
+        <p class="loading" data-i18n="common.loading">加载中...</p>
+    </div>
+
+    <div id="empty-state" class="empty-state" style="display:none;">
+        <p data-i18n="blog.noPosts">暂无文章</p>
+        <p class="empty-hint" data-i18n-html="blog.createHint">Run <code>npm run dev</code> locally to create your first post</p>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div data-i18n="footer.copyright">© Lu Sanfa</div>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="main.js"></script>
+<script>loadAllPosts();</script>
+</body>
+</html>
