@@ -561,30 +561,213 @@
         var W, H, particles = [];
         var mouse = { x: -9999, y: -9999 };
 
-        function resize() {
-            W = canvas.width = window.innerWidth;
-            H = canvas.height = window.innerHeight;
-            var count = Math.min(120, Math.floor((W * H) / 19000));
-            particles = [];
-            var hues = themeHues();
-            for (var i = 0; i < count; i++) {
-                var isStar = Math.random() > 0.68;
-                particles.push({
-                    x: Math.random() * W,
-                    y: Math.random() * H,
-                    r: isStar ? Math.random() * 2.4 + 1.3 : Math.random() * 1.3 + 0.4,
-                    vx: (Math.random() - 0.5) * 0.09,
-                    vy: (Math.random() - 0.5) * 0.09,
-                    alpha: isStar ? Math.random() * 0.55 + 0.38 : Math.random() * 0.38 + 0.10,
-                    hue: isStar ? hues.star : hues.dust,
-                    star: isStar,
-                    twinkle: Math.random() * Math.PI * 2
-                });
+        function isEmber() { return document.body.getAttribute('data-theme') === 'ember'; }
+
+        function newEmberParticle(type, sources) {
+            var src = sources[Math.floor(Math.random() * sources.length)];
+            var angle = (Math.random() - 0.5) * 0.9 - Math.PI / 2;
+            var speed;
+            if (type === 'burst') {
+                speed = Math.random() * 4.5 + 2.5;
+            } else if (type === 'ember') {
+                speed = Math.random() * 2.8 + 1.2;
+            } else {
+                speed = Math.random() * 0.8 + 0.3;
+            }
+            return {
+                type: type,
+                x: src.x + (Math.random() - 0.5) * src.spread,
+                y: src.y + (Math.random() - 0.5) * src.spread * 0.4,
+                r: type === 'burst' ? (Math.random() * 2.2 + 1.2) : (type === 'ember' ? (Math.random() * 2.0 + 0.8) : (Math.random() * 3.5 + 1.5)),
+                vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 0.5,
+                vy: Math.sin(angle) * speed,
+                alpha: type === 'burst' ? 1 : (type === 'ember' ? (Math.random() * 0.3 + 0.7) : (Math.random() * 0.3 + 0.5)),
+                life: 0,
+                maxLife: type === 'burst' ? (Math.random() * 0.35 + 0.45) : (type === 'ember' ? (Math.random() * 0.55 + 0.75) : (Math.random() * 0.8 + 1.2)),
+                hue: 0,
+                sat: 100,
+                lightBase: 0,
+                trail: []
+            };
+        }
+
+        function updateEmberHue(p) {
+            var t = p.life / p.maxLife;
+            if (p.type === 'burst') {
+                if (t < 0.25) { p.hue = 55; p.sat = 100; p.lightBase = 95; }
+                else if (t < 0.55) { p.hue = 42; p.sat = 100; p.lightBase = 75; }
+                else if (t < 0.80) { p.hue = 22; p.sat = 100; p.lightBase = 55; }
+                else { p.hue = 8; p.sat = 85; p.lightBase = 35; }
+            } else if (p.type === 'ember') {
+                if (t < 0.3) { p.hue = 40; p.sat = 100; p.lightBase = 70; }
+                else if (t < 0.65) { p.hue = 20; p.sat = 100; p.lightBase = 50; }
+                else { p.hue = 5; p.sat = 75; p.lightBase = 32; }
+            } else {
+                p.hue = 20;
+                p.sat = 35;
+                p.lightBase = 35 - t * 8;
             }
         }
 
-        function draw() {
-            ctx.clearRect(0, 0, W, H);
+        function resize() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+            particles = [];
+            if (isEmber()) {
+                var sources = [
+                    { x: W * 0.22, y: H - 4, spread: 60 },
+                    { x: W * 0.50, y: H - 2, spread: 80 },
+                    { x: W * 0.78, y: H - 4, spread: 55 }
+                ];
+                var burstCount = Math.min(100, Math.floor((W * H) / 20000));
+                var emberCount = Math.min(120, Math.floor((W * H) / 16000));
+                var ashCount = Math.min(50, Math.floor((W * H) / 36000));
+                for (var i = 0; i < burstCount; i++) particles.push(newEmberParticle('burst', sources));
+                for (var j = 0; j < emberCount; j++) particles.push(newEmberParticle('ember', sources));
+                for (var k = 0; k < ashCount; k++) particles.push(newEmberParticle('ash', sources));
+                particles._sources = sources;
+            } else {
+                var count = Math.min(120, Math.floor((W * H) / 19000));
+                var hues = themeHues();
+                for (var i = 0; i < count; i++) {
+                    var isStar = Math.random() > 0.68;
+                    particles.push({
+                        x: Math.random() * W,
+                        y: Math.random() * H,
+                        r: isStar ? Math.random() * 2.4 + 1.3 : Math.random() * 1.3 + 0.4,
+                        vx: (Math.random() - 0.5) * 0.09,
+                        vy: (Math.random() - 0.5) * 0.09,
+                        alpha: isStar ? Math.random() * 0.55 + 0.38 : Math.random() * 0.38 + 0.10,
+                        hue: isStar ? hues.star : hues.dust,
+                        star: isStar,
+                        twinkle: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+        }
+
+        function drawEmber() {
+            var sources = particles._sources || [{ x: W / 2, y: H, spread: 80 }];
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = 'rgba(30, 16, 10, 0.18)';
+            ctx.fillRect(0, 0, W, H);
+            ctx.globalCompositeOperation = 'lighter';
+
+            for (var i = 0; i < particles.length; i++) {
+                var p = particles[i];
+                p.life += 0.016;
+
+                if (p.type === 'burst') {
+                    p.vx += (Math.random() - 0.5) * 0.12;
+                    p.vy -= 0.08;
+                    p.vx *= 0.97;
+                    p.vy *= 0.96;
+                } else if (p.type === 'ember') {
+                    p.vx += (Math.random() - 0.5) * 0.06;
+                    p.vy -= 0.03;
+                    p.vx *= 0.985;
+                    p.vy *= 0.98;
+                } else {
+                    p.vx += (Math.random() - 0.5) * 0.03;
+                    p.vx *= 0.99;
+                    p.vy -= 0.012;
+                    p.vy *= 0.995;
+                }
+
+                p.x += p.vx;
+                p.y += p.vy;
+                updateEmberHue(p);
+
+                if (p.trail === undefined) p.trail = [];
+                if (p.type !== 'ash') {
+                    p.trail.push({ x: p.x, y: p.y, life: p.life });
+                    if (p.trail.length > (p.type === 'burst' ? 8 : 5)) p.trail.shift();
+                }
+
+                var dead = p.life >= p.maxLife || p.y < -20 || p.x < -80 || p.x > W + 80;
+                if (dead) {
+                    var src = sources[Math.floor(Math.random() * sources.length)];
+                    p.x = src.x + (Math.random() - 0.5) * src.spread;
+                    p.y = src.y + (Math.random() - 0.5) * src.spread * 0.4;
+                    p.life = 0;
+                    p.trail = [];
+                    var angle = (Math.random() - 0.5) * 0.9 - Math.PI / 2;
+                    if (p.type === 'burst') {
+                        var s = Math.random() * 4.5 + 2.5;
+                        p.vx = Math.cos(angle) * s + (Math.random() - 0.5) * 0.5;
+                        p.vy = Math.sin(angle) * s;
+                        p.maxLife = Math.random() * 0.35 + 0.45;
+                        p.alpha = 1;
+                    } else if (p.type === 'ember') {
+                        var s2 = Math.random() * 2.8 + 1.2;
+                        p.vx = Math.cos(angle) * s2 + (Math.random() - 0.5) * 0.3;
+                        p.vy = Math.sin(angle) * s2;
+                        p.maxLife = Math.random() * 0.55 + 0.75;
+                        p.alpha = Math.random() * 0.3 + 0.7;
+                    } else {
+                        var s3 = Math.random() * 0.8 + 0.3;
+                        p.vx = (Math.random() - 0.5) * 0.5;
+                        p.vy = -s3;
+                        p.maxLife = Math.random() * 0.8 + 1.2;
+                        p.alpha = Math.random() * 0.3 + 0.5;
+                    }
+                    continue;
+                }
+
+                var t = p.life / p.maxLife;
+                var fade = Math.pow(1 - t, 1.4);
+                var alpha = p.alpha * fade;
+
+                if (p.trail.length > 1 && p.type !== 'ash') {
+                    var trailR = p.r * 0.6;
+                    for (var ti = 0; ti < p.trail.length; ti++) {
+                        var tp = p.trail[ti];
+                        var trailAlpha = alpha * (ti / p.trail.length) * 0.35;
+                        if (trailAlpha < 0.02) continue;
+                        var tg = ctx.createRadialGradient(tp.x, tp.y, 0, tp.x, tp.y, trailR * 3);
+                        tg.addColorStop(0, 'hsla(' + p.hue + ', ' + p.sat + '%, ' + (p.lightBase + 15) + '%, ' + trailAlpha + ')');
+                        tg.addColorStop(1, 'hsla(' + p.hue + ', ' + p.sat + '%, ' + (p.lightBase - 5) + '%, 0)');
+                        ctx.beginPath();
+                        ctx.arc(tp.x, tp.y, trailR * 3, 0, Math.PI * 2);
+                        ctx.fillStyle = tg;
+                        ctx.fill();
+                    }
+                }
+
+                if (p.type === 'ash') {
+                    var ashG = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.5);
+                    ashG.addColorStop(0, 'hsla(' + p.hue + ', ' + p.sat + '%, ' + p.lightBase + '%, ' + (alpha * 0.6) + ')');
+                    ashG.addColorStop(1, 'hsla(' + p.hue + ', ' + p.sat + '%, ' + (p.lightBase - 8) + '%, 0)');
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r * 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = ashG;
+                    ctx.fill();
+                    continue;
+                }
+
+                var haloR = p.r * (p.type === 'burst' ? 8 : 6);
+                var innerAlpha = alpha * (p.type === 'burst' ? 1 : 0.85);
+                var midAlpha = alpha * (p.type === 'burst' ? 0.4 : 0.35);
+                var outerAlpha = alpha * (p.type === 'burst' ? 0.15 : 0.12);
+                var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+                g.addColorStop(0, 'hsla(' + p.hue + ', ' + p.sat + '%, ' + (p.lightBase + 18) + '%, ' + innerAlpha + ')');
+                g.addColorStop(0.3, 'hsla(' + p.hue + ', ' + p.sat + '%, ' + (p.lightBase + 5) + '%, ' + midAlpha + ')');
+                g.addColorStop(0.7, 'hsla(' + p.hue + ', ' + p.sat + '%, ' + (p.lightBase - 8) + '%, ' + outerAlpha + ')');
+                g.addColorStop(1, 'hsla(' + p.hue + ', ' + p.sat + '%, ' + (p.lightBase - 18) + '%, 0)');
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+                ctx.fillStyle = g;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'hsla(' + p.hue + ', ' + p.sat + '%, ' + (p.lightBase + 22) + '%, ' + (alpha * 0.98) + ')';
+                ctx.fill();
+            }
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        function drawStars() {
             for (var i = 0; i < particles.length; i++) {
                 var p = particles[i];
                 var dx = p.x - mouse.x;
@@ -624,6 +807,15 @@
                 ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
                 ctx.fillStyle = 'hsla(' + p.hue + ', 90%, ' + (p.star ? 74 : 64) + '%, ' + alpha + ')';
                 ctx.fill();
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+            if (isEmber()) {
+                drawEmber();
+            } else {
+                drawStars();
             }
             requestAnimationFrame(draw);
         }
