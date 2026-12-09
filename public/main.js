@@ -18,7 +18,7 @@
 
     async function loadPosts() {
         try {
-            var res = await fetch('/public/posts/index.json');
+            var res = await fetch('public/posts/index.json');
             if (!res.ok) return [];
             var posts = await res.json();
             return posts.sort(function (a, b) {
@@ -170,7 +170,7 @@
         var commentSection = document.getElementById('comment-section');
         var navContainer = document.getElementById('article-nav');
         try {
-            var idxRes = await fetch('/public/posts/index.json');
+            var idxRes = await fetch('public/posts/index.json');
             if (!idxRes.ok) throw new Error('index not found');
             var index = await idxRes.json();
             var sortedIndex = index.slice().sort(function (a, b) {
@@ -185,7 +185,7 @@
                 postContent = meta.content;
             } else if (meta.filename) {
                 try {
-                    var fileRes = await fetch('/public/posts/' + meta.filename);
+                    var fileRes = await fetch('public/posts/' + meta.filename);
                     if (fileRes.ok) {
                         if (/\.md$/i.test(meta.filename)) {
                             postContent = await fileRes.text();
@@ -227,6 +227,18 @@
                 '<div class="article-meta">' + dateStr + ' · ' + metaExtra + (tagsHtml ? ' · ' + tagsHtml : '') + '</div>' +
                 summaryHtml +
                 '<div class="article-content">' + markedLib.parse(postContent || '') + '</div>';
+
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(container, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\[', right: '\\]', display: true },
+                        { left: '\\(', right: '\\)', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
 
             document.title = meta.title + t('common.articleSuffix');
 

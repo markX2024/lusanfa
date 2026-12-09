@@ -1,8 +1,15 @@
 {
-  "slug": "domain-object-diff",
-  "title": "领域对象变化比较：递归反射 × 类型分发 × DDD 语义",
-  "excerpt": "把两个领域对象喂给比较器，输出一份带完整路径的差异树。本文展开一套不依赖 JaVers 等重型库的轻量 Diff 引擎——覆盖 Map、List、嵌套对象的递归比较，并区分实体（Entity）与值对象（Value Object）的 DDD 语义。",
-  "tags": ["DDD", "Diff", "反射", "Java", "Snapshot", "架构"],
-  "date": "2026-12-09",
-  "filename": "domain-object-diff.md"
+    "slug":  "domain-object-diff",
+    "title":  "领域对象变化比较：递归反射 × 类型分发 × DDD 语义",
+    "excerpt":  "把两个领域对象喂给比较器，输出一份带完整路径的差异树。本文展开一套不依赖 JaVers 等重型库的轻量 Diff 引擎——覆盖 Map、List、嵌套对象的递归比较，并区分实体（Entity）与值对象（Value Object）的 DDD ...",
+    "tags":  [
+                 "DDD",
+                 "Diff",
+                 "反射",
+                 "Java",
+                 "Snapshot",
+                 "架构"
+             ],
+    "date":  "2026-12-09",
+    "filename":  "domain-object-diff.md"
 }
