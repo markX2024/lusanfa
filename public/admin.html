@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鲁三发 · 文章管理</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+            background: #0f0f1a;
+            color: #e4e4f0;
+            min-height: 100vh;
+        }
+        .topbar {
+            background: linear-gradient(135deg, #1e1e3f, #2d2b55);
+            padding: 18px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .topbar h1 { font-size: 1.15rem; font-weight: 600; letter-spacing: 0.5px; }
+        .topbar h1 .sub { color: #8b8ba7; font-size: 0.8rem; margin-left: 10px; font-weight: 400; }
+        .topbar .right { display: flex; gap: 10px; align-items: center; }
+        .topbar .folder-badge {
+            font-size: 0.78rem;
+            color: #a0a0c0;
+            background: rgba(255,255,255,0.06);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-family: monospace;
+            max-width: 260px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .btn {
+            padding: 9px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-primary { background: #6366f1; color: #fff; }
+        .btn-primary:hover { background: #4f46e5; transform: translateY(-1px); }
+        .btn-primary:disabled { background: #3b3b5c; cursor: not-allowed; transform: none; }
+        .btn-ghost { background: transparent; color: #a0a0c0; border: 1px solid rgba(255,255,255,0.12); }
+        .btn-ghost:hover { background: rgba(255,255,255,0.06); color: #e4e4f0; }
+        .btn-danger { background: #ef4444; color: #fff; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-sm { padding: 6px 14px; font-size: 0.82rem; }
+        .btn-icon { padding: 6px 10px; }
+
+        .layout {
+            display: flex;
+            height: calc(100vh - 68px);
+        }
+        .sidebar {
+            width: 320px;
+            background: #16162a;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .sidebar-header h2 { font-size: 0.9rem; color: #a0a0c0; font-weight: 500; }
+        .sidebar-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+        .post-item {
+            padding: 14px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .post-item:hover { background: rgba(255,255,255,0.03); }
+        .post-item.active { background: rgba(99,102,241,0.12); border-left: 3px solid #6366f1; padding-left: 17px; }
+        .post-item .ptitle { font-size: 0.9rem; color: #e4e4f0; font-weight: 500; margin-bottom: 4px; line-height: 1.4; }
+        .post-item .pmeta { font-size: 0.75rem; color: #6b6b8b; }
+        .post-item .pexcerpt { font-size: 0.78rem; color: #8888a8; margin-top: 6px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .post-item .ptags { display: inline-flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+        .post-item .ptag { font-size: 0.68rem; background: rgba(99,102,241,0.18); color: #a5b4fc; padding: 2px 7px; border-radius: 10px; }
+        .post-item { position: relative; padding-right: 50px; }
+        .post-item-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; opacity: 0; transition: opacity 0.15s; }
+        .post-item:hover .post-item-actions { opacity: 1; }
+        .btn-icon { padding: 4px 8px; font-size: 0.78rem; background: rgba(239,68,68,0.15); color: #fca5a5; border-radius: 6px; border: none; cursor: pointer; }
+        .btn-icon:hover { background: rgba(239,68,68,0.3); }
+
+        .empty-side {
+            padding: 40px 20px;
+            text-align: center;
+            color: #6b6b8b;
+        }
+        .empty-side .icon { font-size: 2.5rem; margin-bottom: 10px; opacity: 0.5; }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .main-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #6b6b8b;
+            padding: 40px;
+            text-align: center;
+        }
+        .main-empty .icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.4; }
+        .main-empty p { margin-bottom: 20px; font-size: 0.95rem; }
+
+        .editor-header {
+            padding: 16px 28px;
+            background: #16162a;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .editor-header h3 { font-size: 0.95rem; color: #e4e4f0; font-weight: 500; }
+        .editor-header .epath { font-size: 0.75rem; color: #6b6b8b; font-family: monospace; margin-top: 3px; }
+        .editor-header .actions { display: flex; gap: 8px; }
+
+        .form-area {
+            padding: 24px 28px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            color: #a0a0c0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            background: #1e1e3a;
+            color: #e4e4f0;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+        }
+        .form-group textarea { resize: vertical; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        .editor-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+        .editor-tab {
+            padding: 6px 16px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            border-radius: 6px 6px 0 0;
+            color: #6b6b8b;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid transparent;
+            font-weight: 500;
+        }
+        .editor-tab.active {
+            color: #e4e4f0;
+            background: #1e1e3a;
+            border-color: rgba(255,255,255,0.08);
+            border-bottom-color: transparent;
+        }
+
+        .split { display: flex; gap: 12px; }
+        .split > div { flex: 1; }
+
+        .editor-area {
+            min-height: 320px;
+            font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            tab-size: 4;
+        }
+
+        .preview-area {
+            background: #1e1e3a;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 320px;
+            max-height: 600px;
+            overflow-y: auto;
+            font-size: 0.92rem;
+            line-height: 1.75;
+        }
+        .preview-area h1 { font-size: 1.6rem; margin-bottom: 16px; color: #e4e4f0; }
+        .preview-area h2 { font-size: 1.25rem; margin: 24px 0 12px; color: #c4c4e0; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .preview-area h3 { font-size: 1.08rem; margin: 18px 0 8px; color: #a5b4fc; }
+        .preview-area p { margin-bottom: 14px; color: #c4c4e0; }
+        .preview-area code {
+            background: #2a2a4a;
+            color: #fca5a5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-family: "Cascadia Code", Consolas, monospace;
+        }
+        .preview-area pre {
+            background: #0d0d20;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 14px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .preview-area pre code { background: none; padding: 0; color: inherit; font-size: 0.85rem; }
+        .preview-area blockquote {
+            border-left: 3px solid #6366f1;
+            padding: 8px 16px;
+            margin: 14px 0;
+            color: #8888a8;
+            background: rgba(99,102,241,0.06);
+            border-radius: 0 8px 8px 0;
+        }
+        .preview-area ul, .preview-area ol { padding-left: 22px; margin-bottom: 14px; color: #c4c4e0; }
+        .preview-area li { margin-bottom: 5px; }
+        .preview-area a { color: #a5b4fc; text-decoration: underline; }
+        .preview-area img { max-width: 100%; border-radius: 6px; margin: 10px 0; }
+        .preview-area hr { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 24px 0; }
+        .preview-area table { border-collapse: collapse; margin: 14px 0; width: 100%; }
+        .preview-area th, .preview-area td { border: 1px solid rgba(255,255,255,0.1); padding: 8px 12px; text-align: left; }
+        .preview-area th { background: rgba(255,255,255,0.04); }
+
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 32px;
+            padding: 14px 24px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.88rem;
+            font-weight: 500;
+            z-index: 2000;
+            transform: translateX(120%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+        .toast.show { transform: translateX(0); }
+        .toast.success { background: linear-gradient(135deg, #10b981, #059669); }
+        .toast.error { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .toast.info { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+
+        .modal-mask {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-mask.active { display: flex; }
+        .modal {
+            background: #1e1e3a;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 440px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .modal h3 { font-size: 1.1rem; margin-bottom: 10px; color: #e4e4f0; }
+        .modal p { font-size: 0.88rem; color: #a0a0c0; margin-bottom: 20px; line-height: 1.6; }
+        .modal .actions { display: flex; gap: 10px; justify-content: flex-end; }
+        .modal .warn { color: #fca5a5; font-size: 0.82rem; margin-top: -12px; margin-bottom: 16px; }
+
+        .tag-input-wrap { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; background: #1e1e3a; min-height: 44px; }
+        .tag-chip {
+            background: rgba(99,102,241,0.22);
+            color: #a5b4fc;
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 0.78rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .tag-chip .x { cursor: pointer; opacity: 0.6; }
+        .tag-chip .x:hover { opacity: 1; }
+        .tag-input {
+            border: none;
+            outline: none;
+            background: transparent;
+            color: #e4e4f0;
+            font-size: 0.88rem;
+            flex: 1;
+            min-width: 80px;
+            font-family: inherit;
+        }
+
+        .unsaved-dot { width: 8px; height: 8px; background: #f59e0b; border-radius: 50%; display: none; }
+        .unsaved-dot.show { display: inline-block; margin-left: 8px; }
+
+        .side-tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .side-tab {
+            flex: 1;
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 0.82rem;
+            color: #6b6b8b;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
+        }
+        .side-tab.active {
+            color: #e4e4f0;
+            border-bottom-color: #6366f1;
+        }
+        .comment-list-admin {
+            flex: 1;
+            overflow-y: auto;
+        }
+        .comment-group-admin {
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .comment-group-title {
+            padding: 12px 20px;
+            font-size: 0.78rem;
+            color: #a5b4fc;
+            background: rgba(99,102,241,0.06);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .comment-group-title .count {
+            font-size: 0.7rem;
+            color: #6b6b8b;
+            background: rgba(255,255,255,0.06);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .comment-group-body { padding: 8px 20px; }
+        .comment-item-admin {
+            padding: 12px 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.05);
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .comment-item-admin:last-child { border-bottom: none; }
+        .comment-item-admin .c-name {
+            font-size: 0.8rem;
+            color: #a5b4fc;
+            font-weight: 500;
+            min-width: 60px;
+        }
+        .comment-item-admin .c-body {
+            flex: 1;
+            font-size: 0.8rem;
+            color: #c4c4e0;
+            line-height: 1.5;
+            word-break: break-all;
+        }
+        .comment-item-admin .c-bottom {
+            margin-top: 6px;
+            font-size: 0.7rem;
+            color: #6b6b8b;
+        }
+        .comment-item-admin .c-del {
+            flex-shrink: 0;
+            background: transparent;
+            border: 1px solid rgba(239,68,68,0.3);
+            color: #fca5a5;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .comment-item-admin .c-del:hover { background: rgba(239,68,68,0.2); }
+        .comment-empty-admin {
+            padding: 40px 20px;
+            text-align: center;
+            color: #6b6b8b;
+            font-size: 0.88rem;
+        }
+
+        @media (max-width: 768px) {
+            .layout { flex-direction: column; height: auto; min-height: calc(100vh - 68px); }
+            .sidebar { width: 100%; max-height: 40vh; }
+            .form-row { grid-template-columns: 1fr; }
+            .split { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <h1>✍️ 文章管理 <span class="sub">纯前端 · 本地存储</span></h1>
+    <div class="right">
+        <div id="folder-badge" class="folder-badge" style="display:none;"></div>
+        <button class="btn btn-ghost" id="btn-reconnect" style="display:none;" onclick="connectFolder()">重新选择</button>
+        <button class="btn btn-primary" id="btn-connect" onclick="connectFolder()">📂 选择 posts 文件夹</button>
+        <a href="../index.html" class="btn btn-ghost" style="text-decoration:none;" target="_blank">查看站点 →</a>
+    </div>
+</div>
+
+<div class="layout">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2 id="side-title">文章列表</h2>
+            <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm btn-ghost" onclick="newPost()">+ 新建</button>
+            </div>
+        </div>
+        <div class="side-tabs">
+            <div class="side-tab active" data-tab="posts" onclick="switchSideTab('posts')">文章</div>
+            <div class="side-tab" data-tab="comments" onclick="switchSideTab('comments')">评论 <span id="comment-badge" style="display:none; background:rgba(99,102,241,0.3); color:#a5b4fc; padding:1px 6px; border-radius:8px; font-size:0.68rem; margin-left:4px;"></span></div>
+        </div>
+        <div id="sidebar-list" class="sidebar-list">
+            <div class="empty-side">
+                <div class="icon">📂</div>
+                <p>请先选择 <code>public/posts</code> 文件夹</p>
+                <p style="font-size:0.82rem; margin-top:12px;">浏览器需要 File System Access API 支持<br>（Chrome 86+ / Edge 86+ / Safari 15.2+）</p>
+            </div>
+        </div>
+        <div id="comment-list-admin" class="comment-list-admin" style="display:none;"></div>
+    </div>
+
+    <div class="main" id="main-area">
+        <div class="main-empty">
+            <div class="icon">📝</div>
+            <p>选择左侧的文章开始编辑，或点击「+ 新建」</p>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="modal-mask" class="modal-mask" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+        <h3 id="modal-title">确认操作</h3>
+        <p id="modal-msg"></p>
+        <div class="actions">
+            <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+            <button class="btn btn-danger" id="modal-confirm" onclick="">确认</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+(function () {
+    var postsDir = null;
+    var cachedPosts = [];
+    var currentSlug = null;
+    var savedSlug = null;
+    var tags = [];
+    var unsaved = false;
+    var autoSaveTimer = null;
+
+    var LS_POSTS = 'lusandao_posts_backup';
+
+    var w = window;
+
+    async function connectFolder() {
+        if (!window.showDirectoryPicker) {
+            showToast('当前浏览器不支持文件夹选择，请用 Chrome 86+ / Edge 86+', 'error');
+            loadFromLocalStorage();
+            return;
+        }
+        try {
+            postsDir = await window.showDirectoryPicker({ mode: 'readwrite' });
+            var badge = document.getElementById('folder-badge');
+            badge.style.display = '';
+            badge.textContent = postsDir.name;
+            document.getElementById('btn-connect').style.display = 'none';
+            document.getElementById('btn-reconnect').style.display = '';
+            await loadPosts();
+        } catch (e) {
+            if (e.name !== 'AbortError') {
+                showToast('打开文件夹失败: ' + e.message, 'error');
+            }
+        }
+    }
+
+    async function getFileFromDir(dir, name, create) {
+        for await (var entry of dir.values()) {
+            if (entry.name === name && entry.kind === 'file') return entry;
+        }
+        if (create) return await dir.getFileHandle(name, { create: true });
+        return null;
+    }
+
+    async function getOrCreateIndexFile() {
+        return await getFileFromDir(postsDir, 'index.json', true);
+    }
+
+    async function readJsonFile(fileHandle) {
+        var file = await fileHandle.getFile();
+        var text = await file.text();
+        if (!text.trim()) return [];
+        try { return JSON.parse(text); } catch (e) { return []; }
+    }
+
+    async function writeJsonFile(fileHandle, data) {
+        var writable = await fileHandle.createWritable();
+        await writable.write(JSON.stringify(data, null, 2));
+        await writable.close();
+    }
+
+    async function listPostsInDir() {
+        var files = [];
+        for await (var entry of postsDir.values()) {
+            if (entry.kind === 'file' && entry.name.endsWith('.json')) {
+                if (entry.name === 'index.json') continue;
+                var fh = await entry.getFile();
+                try {
+                    var content = JSON.parse(await fh.text());
+                    files.push({
+                        slug: content.slug || entry.name.replace('.json', ''),
+                        title: content.title || '(无标题)',
+                        excerpt: content.excerpt || '',
+                        tags: content.tags || [],
+                        date: content.date || '',
+                        filename: entry.name
+                    });
+                } catch (e) {}
+            }
+        }
+        files.sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+        return files;
+    }
+
+    async function loadPosts() {
+        if (!postsDir) return;
+        cachedPosts = await listPostsInDir();
+        renderSidebar();
+    }
+
+    function renderSidebar() {
+        var list = document.getElementById('sidebar-list');
+        if (!cachedPosts.length) {
+            list.innerHTML = '<div class="empty-side"><div class="icon">✨</div><p>还没有文章，点击「+ 新建」开始吧</p></div>';
+            return;
+        }
+        list.innerHTML = cachedPosts.map(function (p) {
+            var tagsHtml = (p.tags || []).map(function (t) { return '<span class="ptag">' + escapeHtml(t) + '</span>'; }).join('');
+            var active = p.slug === currentSlug ? ' active' : '';
+            return '<div class="post-item' + active + '" onclick="openPost(\'' + p.slug + '\')">' +
+                '<div class="post-item-actions">' +
+                    '<button class="btn btn-danger btn-icon" title="删除" onclick="event.stopPropagation(); confirmDeleteSlug(\'' + p.slug + '\')">🗑</button>' +
+                '</div>' +
+                '<div class="ptitle">' + escapeHtml(p.title) + '</div>' +
+                '<div class="pmeta">' + escapeHtml(p.date || '未设日期') + ' · ' + escapeHtml(p.slug) + '</div>' +
+                (tagsHtml ? '<div class="ptags">' + tagsHtml + '</div>' : '') +
+                '<div class="pexcerpt">' + escapeHtml(p.excerpt || '') + '</div>' +
+                '</div>';
+        }).join('');
+    }
+
+    function escapeHtml(str) {
+        var div = document.createElement('div');
+        div.textContent = str || '';
+        return div.innerHTML;
+    }
+
+    function newPost() {
+        if (!postsDir) { showToast('请先点击顶部「📂 选择 posts 文件夹」', 'info'); return; }
+        currentSlug = null;
+        savedSlug = null;
+        tags = [];
+        renderSidebar();
+        showEditor({
+            title: '', slug: '', date: new Date().toISOString().slice(0, 10),
+            excerpt: '', tags: [], content: ''
+        });
+        document.getElementById('editor-header-actions').innerHTML =
+            '<button class="btn btn-danger btn-sm" onclick="confirmDelete()" id="btn-delete-slot" style="display:none;">🗑 删除</button>' +
+            '<div style="flex:1"></div>' +
+            '<button class="btn btn-ghost btn-sm" onclick="togglePreview()">👁 预览</button>' +
+            '<button class="btn btn-primary btn-sm" onclick="savePost()">💾 保存</button>';
+        document.getElementById('editor-title-text').textContent = '新建文章';
+        document.getElementById('editor-path').textContent = '将保存到 posts/{slug}.json';
+        setUnsaved(false);
+    }
+
+    window.newPost = newPost;
+
+    async function openPost(slug) {
+        if (!postsDir) { showToast('请先点击顶部「📂 选择 posts 文件夹」', 'info'); return; }
+        var post = cachedPosts.find(function (p) { return p.slug === slug; });
+        if (!post) { showToast('文章不存在或已删除', 'error'); return; }
+
+        currentSlug = slug;
+        savedSlug = slug;
+        tags = (post.tags || []).slice();
+        renderSidebar();
+
+        var content = '';
+        try {
+            var fh = await getFileFromDir(postsDir, post.filename);
+            if (fh) {
+                var full = await readJsonFile(fh);
+                content = full.content || '';
+            }
+        } catch (e) {
+            showToast('读取文章失败', 'error');
+            return;
+        }
+
+        showEditor({
+            title: post.title, slug: post.slug, date: post.date,
+            excerpt: post.excerpt, tags: post.tags, content: content
+        });
+
+        document.getElementById('editor-header-actions').innerHTML =
+            '<button class="btn btn-danger btn-sm" onclick="confirmDelete()">🗑 删除</button>' +
+            '<div style="flex:1"></div>' +
+            '<button class="btn btn-ghost btn-sm" onclick="togglePreview()">👁 预览</button>' +
+            '<button class="btn btn-primary btn-sm" onclick="savePost()">💾 保存</button>';
+        document.getElementById('editor-title-text').textContent = post.title;
+        document.getElementById('editor-path').textContent = '→ posts/' + post.filename;
+        setUnsaved(false);
+    }
+
+    window.openPost = openPost;
+
+    function showEditor(post) {
+        var main = document.getElementById('main-area');
+        main.innerHTML =
+            '<div class="editor-header">' +
+                '<div>' +
+                    '<h3 id="editor-title-text">' + escapeHtml(post.title || '新建文章') + '</h3>' +
+                    '<div class="epath" id="editor-path"></div>' +
+                '</div>' +
+                '<div class="actions" id="editor-header-actions"></div>' +
+            '</div>' +
+            '<div class="form-area">' +
+                '<div class="form-group">' +
+                    '<label>标题</label>' +
+                    '<input type="text" id="f-title" value="' + escapeHtml(post.title) + '" placeholder="文章标题" oninput="onFieldChange()">' +
+                '</div>' +
+                '<div class="form-row">' +
+                    '<div class="form-group">' +
+                        '<label>Slug（URL 路径）</label>' +
+                        '<input type="text" id="f-slug" value="' + escapeHtml(post.slug) + '" placeholder="auto-generated" oninput="onFieldChange()">' +
+                    '</div>' +
+                    '<div class="form-group">' +
+                        '<label>日期</label>' +
+                        '<input type="date" id="f-date" value="' + escapeHtml(post.date) + '" oninput="onFieldChange()">' +
+                    '</div>' +
+                '</div>' +
+                '<div class="form-group">' +
+                    '<label>摘要</label>' +
+                    '<textarea id="f-excerpt" rows="2" placeholder="文章摘要..." oninput="onFieldChange()">' + escapeHtml(post.excerpt) + '</textarea>' +
+                '</div>' +
+                '<div class="form-group">' +
+                    '<label>标签（回车添加）</label>' +
+                    '<div class="tag-input-wrap" id="tag-wrap">' +
+                        '<input type="text" class="tag-input" id="f-tags-input" placeholder="输入标签后回车..." onkeydown="onTagInput(event)">' +
+                    '</div>' +
+                '</div>' +
+                '<div class="form-group">' +
+                    '<div class="editor-tabs">' +
+                        '<div class="editor-tab active" onclick="switchEditorTab(\'edit\')" id="tab-edit">编辑</div>' +
+                        '<div class="editor-tab" onclick="switchEditorTab(\'preview\')" id="tab-preview">预览</div>' +
+                    '</div>' +
+                    '<div id="pane-edit">' +
+                        '<textarea id="f-content" class="form-group editor-area" rows="16" placeholder="# Hello World\n\n用 Markdown 写文章..." oninput="onContentChange()" style="margin-bottom:0;"></textarea>' +
+                    '</div>' +
+                    '<div id="pane-preview" style="display:none;">' +
+                        '<div class="preview-area" id="preview-output"></div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        renderTags();
+    }
+
+    window.switchEditorTab = function (which) {
+        var editPane = document.getElementById('pane-edit');
+        var previewPane = document.getElementById('pane-preview');
+        var tabEdit = document.getElementById('tab-edit');
+        var tabPreview = document.getElementById('tab-preview');
+        if (which === 'edit') {
+            editPane.style.display = '';
+            previewPane.style.display = 'none';
+            tabEdit.classList.add('active');
+            tabPreview.classList.remove('active');
+        } else {
+            editPane.style.display = 'none';
+            previewPane.style.display = '';
+            tabEdit.classList.remove('active');
+            tabPreview.classList.add('active');
+            var content = document.getElementById('f-content').value;
+            document.getElementById('preview-output').innerHTML = marked.parse(content || '*暂无内容*');
+        }
+    };
+
+    window.togglePreview = function () {
+        var previewPane = document.getElementById('pane-preview');
+        if (previewPane.style.display === 'none') {
+            switchEditorTab('preview');
+        } else {
+            switchEditorTab('edit');
+        }
+    };
+
+    window.onFieldChange = function () {
+        setUnsaved(true);
+        autoSaveHint();
+    };
+
+    window.onContentChange = function () {
+        setUnsaved(true);
+        autoSaveHint();
+    };
+
+    function autoSaveHint() {
+        var title = document.getElementById('f-title').value.trim();
+        if (title) document.getElementById('editor-title-text').textContent = title;
+        if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    }
+
+    window.onTagInput = function (e) {
+        var input = e.target;
+        if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            var val = input.value.trim().replace(/,$/, '');
+            if (val && tags.indexOf(val) === -1) {
+                tags.push(val);
+                renderTags();
+                setUnsaved(true);
+            }
+            input.value = '';
+        } else if (e.key === 'Backspace' && !input.value && tags.length) {
+            tags.pop();
+            renderTags();
+            setUnsaved(true);
+        }
+    };
+
+    window.removeTag = function (i) {
+        tags.splice(i, 1);
+        renderTags();
+        setUnsaved(true);
+    };
+
+    function renderTags() {
+        var wrap = document.getElementById('tag-wrap');
+        if (!wrap) return;
+        var input = document.getElementById('f-tags-input');
+        var chips = tags.map(function (t, i) {
+            return '<span class="tag-chip">' + escapeHtml(t) + '<span class="x" onclick="removeTag(' + i + ')">×</span></span>';
+        }).join('');
+        wrap.innerHTML = chips + '<input type="text" class="tag-input" id="f-tags-input" placeholder="输入标签后回车..." onkeydown="onTagInput(event)">';
+        if (input && input.value) {
+            document.getElementById('f-tags-input').value = input.value;
+        }
+    }
+
+    function setUnsaved(v) {
+        unsaved = v;
+    }
+
+    function generateSlug(title) {
+        var base = title.toLowerCase()
+            .replace(/[^\w\s\u4e00-\u9fa5-]/g, '')
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-')
+            .replace(/^-|-$/g, '');
+        return (base || 'post') + '-' + Math.random().toString(16).slice(2, 6);
+    }
+
+    async function savePost() {
+        if (!postsDir) { showToast('请先选择 posts 文件夹', 'error'); return; }
+
+        var title = document.getElementById('f-title').value.trim();
+        if (!title) { showToast('标题不能为空', 'error'); return; }
+
+        var slugInput = document.getElementById('f-slug').value.trim();
+        var slug = slugInput || generateSlug(title);
+        slug = slug.replace(/[^\w-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+        if (!slug) slug = 'post-' + Date.now();
+
+        var date = document.getElementById('f-date').value || new Date().toISOString().slice(0, 10);
+        var excerpt = document.getElementById('f-excerpt').value.trim();
+        var content = document.getElementById('f-content').value;
+
+        var postData = {
+            slug: slug, title: title, excerpt: excerpt,
+            tags: tags.slice(), date: date, content: content
+        };
+
+        var filename = slug + '.json';
+
+        try {
+            if (savedSlug && savedSlug !== slug) {
+                var oldHandle = await getFileFromDir(postsDir, savedSlug + '.json');
+                if (oldHandle) await oldHandle.remove();
+            }
+
+            var fh = await getFileFromDir(postsDir, filename, true);
+            await writeJsonFile(fh, postData);
+
+            cachedPosts = cachedPosts.filter(function (p) { return p.slug !== savedSlug; });
+            cachedPosts.push({
+                slug: slug, title: title, excerpt: excerpt,
+                tags: tags.slice(), date: date, filename: filename
+            });
+            cachedPosts.sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+
+            await updateIndexFile();
+
+            currentSlug = slug;
+            savedSlug = slug;
+            setUnsaved(false);
+            renderSidebar();
+            document.getElementById('editor-title-text').textContent = title;
+            document.getElementById('editor-path').textContent = '→ posts/' + filename;
+            document.getElementById('editor-header-actions').innerHTML =
+                '<button class="btn btn-danger btn-sm" onclick="confirmDelete()">🗑 删除</button>' +
+                '<div style="flex:1"></div>' +
+                '<button class="btn btn-ghost btn-sm" onclick="togglePreview()">👁 预览</button>' +
+                '<button class="btn btn-primary btn-sm" onclick="savePost()">💾 保存</button>';
+
+            saveToLocalStorage();
+
+            showToast('✅ 已保存 → ' + filename, 'success');
+        } catch (e) {
+            showToast('保存失败: ' + e.message, 'error');
+        }
+    }
+
+    window.savePost = savePost;
+
+    async function updateIndexFile() {
+        var indexList = cachedPosts.map(function (p) {
+            return {
+                slug: p.slug, title: p.title, excerpt: p.excerpt,
+                tags: p.tags, date: p.date, filename: p.filename
+            };
+        });
+        var indexFile = await getOrCreateIndexFile();
+        await writeJsonFile(indexFile, indexList);
+    }
+
+    function confirmDelete() {
+        openModal('删除文章？', '文章将从 posts 文件夹中永久删除，此操作无法撤销。', function () {
+            if (!savedSlug) { closeModal(); return; }
+            deletePost(savedSlug);
+        });
+    }
+
+    window.confirmDelete = confirmDelete;
+
+    function confirmDeleteSlug(slug) {
+        openModal('删除文章？', '文章将从 posts 文件夹中永久删除，此操作无法撤销。', function () {
+            closeModal();
+            deletePost(slug);
+        });
+    }
+
+    window.confirmDeleteSlug = confirmDeleteSlug;
+
+    async function deletePost(slug) {
+        if (!postsDir) { showToast('请先选择 posts 文件夹', 'info'); return; }
+        try {
+            var fh = await getFileFromDir(postsDir, slug + '.json');
+            if (fh) await fh.remove();
+
+            cachedPosts = cachedPosts.filter(function (p) { return p.slug !== slug; });
+            await updateIndexFile();
+
+            closeModal();
+            renderSidebar();
+            currentSlug = null;
+            savedSlug = null;
+            setUnsaved(false);
+            document.getElementById('main-area').innerHTML =
+                '<div class="main-empty"><div class="icon">📝</div><p>选择左侧的文章开始编辑，或点击「+ 新建」</p></div>';
+            saveToLocalStorage();
+            showToast('🗑 已删除', 'success');
+        } catch (e) {
+            showToast('删除失败: ' + e.message, 'error');
+        }
+    }
+
+    function openModal(title, msg, onConfirm) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-msg').textContent = msg;
+        document.getElementById('modal-mask').classList.add('active');
+        var btn = document.getElementById('modal-confirm');
+        btn.onclick = onConfirm;
+    }
+
+    window.closeModal = function () {
+        document.getElementById('modal-mask').classList.remove('active');
+    };
+
+    function showToast(msg, type) {
+        var toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.className = 'toast ' + (type || 'info') + ' show';
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { toast.classList.remove('show'); }, 2800);
+    }
+
+    function saveToLocalStorage() {
+        try {
+            var data = { posts: cachedPosts, savedSlug: savedSlug };
+            localStorage.setItem(LS_POSTS, JSON.stringify(data));
+        } catch (e) {}
+    }
+
+    function loadFromLocalStorage() {
+        try {
+            var raw = localStorage.getItem(LS_POSTS);
+            if (!raw) return;
+            var data = JSON.parse(raw);
+            cachedPosts = data.posts || [];
+            renderSidebar();
+            showToast('⚠️ 浏览器不支持文件夹写入，已加载本地缓存', 'info');
+        } catch (e) {}
+    }
+
+    w.connectFolder = connectFolder;
+    w.newPost = newPost;
+    w.openPost = openPost;
+    w.savePost = savePost;
+    w.confirmDelete = confirmDelete;
+    w.closeModal = closeModal;
+    w.switchEditorTab = switchEditorTab;
+    w.togglePreview = togglePreview;
+    w.onFieldChange = onFieldChange;
+    w.onContentChange = onContentChange;
+    w.onTagInput = onTagInput;
+    w.removeTag = removeTag;
+    w.switchSideTab = switchSideTab;
+    w.deleteComment = deleteComment;
+
+    function switchSideTab(tab) {
+        document.querySelectorAll('.side-tab').forEach(function (t) {
+            t.classList.toggle('active', t.getAttribute('data-tab') === tab);
+        });
+        var postList = document.getElementById('sidebar-list');
+        var commentList = document.getElementById('comment-list-admin');
+        var sideTitle = document.getElementById('side-title');
+        var newBtn = document.querySelector('.sidebar-header .btn-ghost');
+
+        if (tab === 'posts') {
+            postList.style.display = '';
+            commentList.style.display = 'none';
+            sideTitle.textContent = '文章列表';
+            newBtn.style.display = '';
+        } else {
+            postList.style.display = 'none';
+            commentList.style.display = '';
+            sideTitle.textContent = '评论管理';
+            newBtn.style.display = 'none';
+            renderCommentsAdmin();
+        }
+    }
+
+    function collectAllComments() {
+        var all = [];
+        var keys = [];
+        try {
+            for (var i = 0; i < localStorage.length; i++) {
+                keys.push(localStorage.key(i));
+            }
+        } catch (e) { return all; }
+
+        keys.forEach(function (k) {
+            if (k.indexOf('comments:') !== 0) return;
+            var slug = k.substring('comments:'.length);
+            try {
+                var list = JSON.parse(localStorage.getItem(k) || '[]');
+                list.forEach(function (c) {
+                    all.push({ slug: slug, id: c.id, name: c.name || '匿名', content: c.content, time: c.time });
+                });
+            } catch (e) {}
+        });
+        return all.sort(function (a, b) { return b.time - a.time; });
+    }
+
+    function slugToTitle(slug) {
+        var cached = cachedPosts.find(function (p) { return p.slug === slug; });
+        if (cached) return cached.title;
+        return slug;
+    }
+
+    function fmtTimeAdmin(ts) {
+        var d = new Date(ts);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') +
+            ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function renderCommentsAdmin() {
+        var all = collectAllComments();
+        var badge = document.getElementById('comment-badge');
+        if (all.length > 0) {
+            badge.style.display = '';
+            badge.textContent = all.length;
+        } else {
+            badge.style.display = 'none';
+        }
+
+        var container = document.getElementById('comment-list-admin');
+        if (!all.length) {
+            container.innerHTML = '<div class="comment-empty-admin">💬<p>暂无评论</p></div>';
+            return;
+        }
+
+        var groups = {};
+        all.forEach(function (c) {
+            if (!groups[c.slug]) groups[c.slug] = [];
+            groups[c.slug].push(c);
+        });
+
+        var html = '';
+        Object.keys(groups).forEach(function (slug) {
+            var items = groups[slug];
+            html += '<div class="comment-group-admin">';
+            html += '<div class="comment-group-title" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'none\'?\'\':\'none\'">' +
+                '<span>' + escapeHtml(slugToTitle(slug)) + '</span>' +
+                '<span class="count">' + items.length + '</span></div>';
+            html += '<div class="comment-group-body">';
+            items.forEach(function (c) {
+                html += '<div class="comment-item-admin">' +
+                    '<div class="c-name">' + escapeHtml(c.name) + '</div>' +
+                    '<div class="c-body">' + escapeHtml(c.content) +
+                        '<div class="c-bottom">' + fmtTimeAdmin(c.time) + '</div>' +
+                    '</div>' +
+                    '<button class="c-del" onclick="deleteComment(\'' + slug + '\',\'' + c.id + '\')">删除</button>' +
+                    '</div>';
+            });
+            html += '</div></div>';
+        });
+        container.innerHTML = html;
+    }
+
+    function deleteComment(slug, id) {
+        openModal('删除评论？', '此评论将被永久删除，无法恢复。', function () {
+            closeModal();
+            var key = 'comments:' + slug;
+            try {
+                var list = JSON.parse(localStorage.getItem(key) || '[]');
+                list = list.filter(function (c) { return c.id !== id; });
+                if (list.length) {
+                    localStorage.setItem(key, JSON.stringify(list));
+                } else {
+                    localStorage.removeItem(key);
+                }
+                renderCommentsAdmin();
+                showToast('🗑 评论已删除', 'success');
+            } catch (e) {
+                showToast('删除失败: ' + e.message, 'error');
+            }
+        });
+    }
+
+    refreshCommentBadge();
+
+    function refreshCommentBadge() {
+        var all = collectAllComments();
+        var badge = document.getElementById('comment-badge');
+        if (badge) {
+            if (all.length > 0) {
+                badge.style.display = '';
+                badge.textContent = all.length;
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+    }
+})();
+</script>
+</body>
+</html>

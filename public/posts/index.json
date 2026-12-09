@@ -1,12 +1,17 @@
 [
   {
-    "slug": "test-post-af2a",
-    "title": "Test Post",
-    "excerpt": "# Test`nHello world",
+    "slug": "ddd-beyond-crud",
+    "title": "从 CRUD 到领域建模：让代码说业务的语言",
+    "excerpt": "业务跑了两年，服务越来越重。本文聊聊我们如何用领域驱动设计重新组织代码、以及如何基于 Snapshot 为领域对象建立可追溯的操作轨迹——覆盖 String、Map、List 及多层嵌套的完整 Diff 方案。",
     "tags": [
-      "test"
+      "DDD",
+      "架构",
+      "领域建模",
+      "Snapshot",
+      "Diff",
+      "微服务"
     ],
-    "date": "2026-12-04",
-    "filename": "test-post-af2a.json"
+    "date": "2019-01-05",
+    "filename": "ddd-beyond-crud.json"
   }
 ]

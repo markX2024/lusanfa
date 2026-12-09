@@ -35,7 +35,7 @@
     function createPostCard(post) {
         CARD_IDX++;
         var idx = String(CARD_IDX).padStart(2, '0');
-        var html = '<a href="blog-detail.html?slug=' + encodeURIComponent(post.slug) + '" class="post-card">' +
+        var html = '<a href="blog-detail?slug=' + encodeURIComponent(post.slug) + '" class="post-card">' +
             '<div>' +
             '<div class="card-num">' + idx + '</div>' +
             '<h3>' + escapeHtml(post.title) + '</h3>' +
@@ -66,15 +66,18 @@
 
     window.loadAllPosts = async function () {
         var container = document.getElementById('all-posts');
+        var archiveContainer = document.getElementById('archive-view');
         var emptyState = document.getElementById('empty-state');
         var searchInput = document.getElementById('search-input');
         var tagFilter = document.getElementById('tag-filter');
+        var viewToggle = document.getElementById('view-toggle');
         if (!container) return;
 
         var allPosts = await loadPosts();
         cachedPosts = allPosts;
         if (allPosts.length === 0) {
             container.style.display = 'none';
+            if (archiveContainer) archiveContainer.style.display = 'none';
             if (emptyState) emptyState.style.display = 'block';
             return;
         }
@@ -100,13 +103,24 @@
 
         updateTagFilter();
 
-        function render(filtered) {
+        function renderCards(filtered) {
             CARD_IDX = 0;
             container.innerHTML = filtered.map(createPostCard).join('');
+            container.style.display = '';
+            if (archiveContainer) archiveContainer.style.display = 'none';
             attachCardSpot();
         }
 
-        render(allPosts);
+        function renderArchiveView(filtered) {
+            if (!archiveContainer) return;
+            archiveContainer.innerHTML = renderArchive(filtered);
+            archiveContainer.style.display = 'block';
+            container.style.display = 'none';
+        }
+
+        renderCards(allPosts);
+
+        var currentView = 'cards';
 
         function doFilter() {
             var keyword = searchInput ? searchInput.value.toLowerCase() : '';
@@ -119,7 +133,25 @@
                 var mt = !tag || (p.tags || []).indexOf(tag) !== -1;
                 return mk && mt;
             });
-            render(filtered);
+            if (currentView === 'archive') {
+                renderArchiveView(filtered);
+            } else {
+                renderCards(filtered);
+            }
+        }
+
+        if (viewToggle) {
+            viewToggle.querySelectorAll('[data-view]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var v = btn.getAttribute('data-view');
+                    if (v === currentView) return;
+                    currentView = v;
+                    viewToggle.querySelectorAll('[data-view]').forEach(function (b) {
+                        b.classList.toggle('on', b === btn);
+                    });
+                    doFilter();
+                });
+            });
         }
 
         if (searchInput) searchInput.addEventListener('input', doFilter);
@@ -134,12 +166,32 @@
     window.loadArticle = async function (slug) {
         var container = document.getElementById('article-container');
         if (!container) return;
+        var tocSidebar = document.getElementById('toc-sidebar');
+        var commentSection = document.getElementById('comment-section');
+        var navContainer = document.getElementById('article-nav');
         try {
-            var res = await fetch('posts/index.json');
-            if (!res.ok) throw new Error('index not found');
-            var index = await res.json();
+            var idxRes = await fetch('posts/index.json');
+            if (!idxRes.ok) throw new Error('index not found');
+            var index = await idxRes.json();
+            var sortedIndex = index.slice().sort(function (a, b) {
+                return new Date(b.date) - new Date(a.date);
+            });
             var meta = index.find(function (p) { return p.slug === slug; });
             if (!meta) { container.innerHTML = '<p class="loading">' + escapeHtml(t('detail.notFound')) + '</p>'; return; }
+
+            var postContent = '';
+            var hasEmbeddedContent = meta.content && meta.content.trim();
+            if (hasEmbeddedContent) {
+                postContent = meta.content;
+            } else if (meta.filename) {
+                try {
+                    var fileRes = await fetch('posts/' + meta.filename);
+                    if (fileRes.ok) {
+                        var full = await fileRes.json();
+                        postContent = full.content || '';
+                    }
+                } catch (e2) {}
+            }
 
             var markedLib = window.marked;
             if (!markedLib) {
@@ -153,20 +205,257 @@
                 markedLib = window.marked;
             }
 
+            markedLib.setOptions({ breaks: false });
+
             var dateStr = formatDate(meta.date);
             var tagsHtml = (meta.tags || []).map(function (tg) {
                 return '<span class="tag">' + escapeHtml(tg) + '</span>';
             }).join('');
 
+            var zhChars = (postContent || '').match(/[\u4e00-\u9fa5]/g) || [];
+            var words = (postContent || '').replace(/[\s\u4e00-\u9fa5]/g, '').length;
+            var readingMin = Math.max(1, Math.round(zhChars.length / 300 + words / 400));
+            var metaExtra = readingMin + ' ' + t('detail.readMin');
+
+            var summaryHtml = generateSummaryCard(postContent);
             container.innerHTML =
                 '<h1 class="article-title">' + escapeHtml(meta.title) + '</h1>' +
-                '<div class="article-meta">' + dateStr + (tagsHtml ? ' · ' + tagsHtml : '') + '</div>' +
-                '<div class="article-content">' + markedLib.parse(meta.content || '') + '</div>';
+                '<div class="article-meta">' + dateStr + ' · ' + metaExtra + (tagsHtml ? ' · ' + tagsHtml : '') + '</div>' +
+                summaryHtml +
+                '<div class="article-content">' + markedLib.parse(postContent || '') + '</div>';
+
             document.title = meta.title + t('common.articleSuffix');
+
+            injectHeadingIds(container);
+            var toc = buildToc(container);
+            if (tocSidebar) {
+                if (toc.length) {
+                    tocSidebar.innerHTML = '<div class="toc-title">' + escapeHtml(t('detail.toc')) + '</div>' + toc.join('');
+                    attachTocScrollSpy(container, tocSidebar);
+                    tocSidebar.classList.add('visible');
+                } else {
+                    tocSidebar.classList.remove('visible');
+                }
+            }
+
+            if (navContainer) {
+                var navHtml = buildPrevNext(sortedIndex, slug);
+                if (navHtml) {
+                    navContainer.innerHTML = navHtml;
+                    navContainer.style.display = 'flex';
+                } else {
+                    navContainer.style.display = 'none';
+                }
+            }
+
+            if (commentSection) {
+                commentSection.style.display = 'block';
+                renderComments(slug, commentSection);
+            }
+
+            setTimeout(function () { window.scrollTo({ top: 0, behavior: 'instant' }); }, 50);
         } catch (e) {
             container.innerHTML = '<p class="loading">' + escapeHtml(t('detail.loadFailed') + e.message) + '</p>';
         }
     };
+
+    function generateSummaryCard(md) {
+        if (!md) return '';
+        var clean = md.replace(/^[\s#>*\-]+/gm, '').replace(/[*`]/g, '');
+        var paras = clean.split(/\n{2,}/).filter(function (p) {
+            var trimmed = p.trim();
+            return trimmed.length > 15 && !trimmed.startsWith('```') && !trimmed.startsWith('http');
+        });
+        var summaryParas = paras.slice(0, 3);
+        if (!summaryParas.length) return '';
+        var html = summaryParas.map(function (p) {
+            return '<p>' + escapeHtml(p.trim().substring(0, 240)) + '</p>';
+        }).join('');
+        return '<div class="summary-card">' +
+            '<div class="summary-title">' + escapeHtml(t('detail.summary')) + '</div>' +
+            html + '</div>';
+    }
+
+    function injectHeadingIds(container) {
+        var headings = container.querySelectorAll('.article-content h2, .article-content h3');
+        headings.forEach(function (h, i) {
+            h.id = 'heading-' + i;
+        });
+    }
+
+    function buildToc(container) {
+        var headings = container.querySelectorAll('.article-content h2, .article-content h3');
+        var items = [];
+        headings.forEach(function (h) {
+            var level = h.tagName.toLowerCase() === 'h3' ? 2 : 1;
+            items.push('<a href="#' + h.id + '" class="toc-item toc-l' + level + '" data-toc-target="' + h.id + '">' +
+                escapeHtml(h.textContent.trim()) + '</a>');
+        });
+        return items;
+    }
+
+    function attachTocScrollSpy(container, tocSidebar) {
+        var tocLinks = tocSidebar.querySelectorAll('.toc-item');
+        var targets = [];
+        tocLinks.forEach(function (link) {
+            var id = link.getAttribute('data-toc-target');
+            var el = document.getElementById(id);
+            if (el) targets.push({ link: link, el: el });
+        });
+        if (!targets.length) return;
+
+        function onScroll() {
+            var scrollTop = window.scrollY || document.documentElement.scrollTop;
+            var current = targets[0];
+            for (var i = 0; i < targets.length; i++) {
+                if (targets[i].el.offsetTop - 100 <= scrollTop) {
+                    current = targets[i];
+                } else {
+                    break;
+                }
+            }
+            tocLinks.forEach(function (l) { l.classList.remove('active'); });
+            if (current) current.link.classList.add('active');
+        }
+
+        tocLinks.forEach(function (link) {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                var id = link.getAttribute('data-toc-target');
+                var el = document.getElementById(id);
+                if (el) {
+                    var top = el.getBoundingClientRect().top + window.scrollY - 70;
+                    window.scrollTo({ top: top, behavior: 'smooth' });
+                }
+            });
+        });
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    }
+
+    function buildPrevNext(sortedIndex, currentSlug) {
+        var curIdx = -1;
+        for (var i = 0; i < sortedIndex.length; i++) {
+            if (sortedIndex[i].slug === currentSlug) { curIdx = i; break; }
+        }
+        if (curIdx === -1) return '';
+        var prev = curIdx + 1 < sortedIndex.length ? sortedIndex[curIdx + 1] : null;
+        var next = curIdx - 1 >= 0 ? sortedIndex[curIdx - 1] : null;
+        var html = '';
+        if (prev) {
+            html += '<a href="blog-detail?slug=' + encodeURIComponent(prev.slug) + '" class="nav-prev">' +
+                '<span class="nav-label">&larr; ' + escapeHtml(t('detail.prev')) + '</span>' +
+                '<span class="nav-title">' + escapeHtml(prev.title) + '</span>' +
+                '</a>';
+        }
+        if (next) {
+            html += '<a href="blog-detail?slug=' + encodeURIComponent(next.slug) + '" class="nav-next">' +
+                '<span class="nav-label">' + escapeHtml(t('detail.next')) + ' &rarr;</span>' +
+                '<span class="nav-title">' + escapeHtml(next.title) + '</span>' +
+                '</a>';
+        }
+        return html;
+    }
+
+    function renderComments(slug, section) {
+        var listEl = section.querySelector('.comment-list');
+        var inputName = section.querySelector('.comment-name');
+        var inputText = section.querySelector('.comment-text');
+        var submitBtn = section.querySelector('.comment-submit');
+
+        function load() {
+            try {
+                var raw = localStorage.getItem('comments:' + slug);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) { return []; }
+        }
+        function save(list) {
+            localStorage.setItem('comments:' + slug, JSON.stringify(list));
+        }
+
+        function fmtTime(ts) {
+            var now = Date.now();
+            var diff = now - ts;
+            var m = Math.floor(diff / 60000);
+            if (m < 1) return t('comment.justNow');
+            if (m < 60) return m + ' ' + t('comment.minAgo');
+            var h = Math.floor(m / 60);
+            if (h < 24) return h + ' ' + t('comment.hourAgo');
+            var d = Math.floor(h / 24);
+            if (d < 30) return d + ' ' + t('comment.dayAgo');
+            var dt = new Date(ts);
+            return (dt.getMonth() + 1) + '/' + dt.getDate();
+        }
+
+        function render() {
+            var list = load();
+            if (!list.length) {
+                listEl.innerHTML = '<div class="comment-empty">' + escapeHtml(t('comment.empty')) + '</div>';
+                return;
+            }
+            listEl.innerHTML = list.slice().reverse().map(function (c) {
+                return '<div class="comment-item">' +
+                    '<div class="comment-head">' +
+                    '<span class="comment-name">' + escapeHtml(c.name || '匿名') + '</span>' +
+                    '<span class="comment-time">' + fmtTime(c.time) + '</span>' +
+                    '</div>' +
+                    '<div class="comment-body">' + escapeHtml(c.content) + '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        render();
+
+        if (submitBtn) {
+            submitBtn.addEventListener('click', function () {
+                var name = (inputName.value || '').trim();
+                var text = (inputText.value || '').trim();
+                if (!text) { inputText.focus(); return; }
+                if (!name) name = '匿名';
+                var list = load();
+                list.push({ id: Date.now() + '', name: name, content: text, time: Date.now() });
+                save(list);
+                inputText.value = '';
+                render();
+            });
+        }
+    }
+
+    function renderArchive(posts) {
+        var groups = {};
+        posts.forEach(function (p) {
+            var d = new Date(p.date);
+            if (isNaN(d.getTime())) return;
+            var y = d.getFullYear();
+            var m = d.getMonth() + 1;
+            if (!groups[y]) groups[y] = {};
+            if (!groups[y][m]) groups[y][m] = [];
+            groups[y][m].push(p);
+        });
+        var years = Object.keys(groups).map(Number).sort(function (a, b) { return b - a; });
+        var html = '';
+        years.forEach(function (y) {
+            var months = Object.keys(groups[y]).map(Number).sort(function (a, b) { return b - a; });
+            html += '<div class="archive-group">';
+            html += '<div class="archive-year">' + y + '</div>';
+            months.forEach(function (m) {
+                html += '<div class="archive-month">' + String(m).padStart(2, '0') + ' ' + t('blog.monthUnit') + '</div>';
+                html += '<ul class="archive-list">';
+                groups[y][m].forEach(function (p) {
+                    var day = new Date(p.date).getDate();
+                    html += '<li><a href="blog-detail?slug=' + encodeURIComponent(p.slug) + '">' +
+                        '<span class="archive-day">' + String(day).padStart(2, '0') + '</span>' +
+                        '<span class="archive-title">' + escapeHtml(p.title) + '</span>' +
+                        (p.tags && p.tags.length ? '<span class="archive-tags">' + p.tags.map(function (tg) { return escapeHtml(tg); }).join(' · ') + '</span>' : '') +
+                        '</a></li>';
+                });
+                html += '</ul>';
+            });
+            html += '</div>';
+        });
+        return html;
+    }
 
     function attachCardSpot() {
         document.querySelectorAll('.post-card').forEach(function (card) {

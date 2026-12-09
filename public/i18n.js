@@ -28,17 +28,38 @@
             allTags:       { zh: '全部标签', en: 'All Tags' },
             noPosts:       { zh: '暂无文章', en: 'No posts yet' },
             createHint:    { zh: '在本地运行 <code>npm run dev</code> 创建第一篇文章',
-                             en: 'Run <code>npm run dev</code> locally to create your first post' }
+                             en: 'Run <code>npm run dev</code> locally to create your first post' },
+            viewCards:     { zh: '卡片', en: 'Cards' },
+            viewArchive:   { zh: '归档', en: 'Archive' },
+            monthUnit:     { zh: '月', en: '' }
         },
         detail: {
             backBlog:      { zh: '← 返回博客', en: '← Back to Blog' },
             noArticle:     { zh: '未指定文章', en: 'No article specified' },
             notFound:      { zh: '文章未找到', en: 'Article not found' },
-            loadFailed:    { zh: '加载失败: ', en: 'Load failed: ' }
+            loadFailed:    { zh: '加载失败: ', en: 'Load failed: ' },
+            toc:           { zh: '目录', en: 'Contents' },
+            summary:       { zh: '摘要', en: 'Summary' },
+            readMin:       { zh: '分钟阅读', en: 'min read' },
+            prev:          { zh: '上一篇', en: 'Prev' },
+            next:          { zh: '下一篇', en: 'Next' }
+        },
+        comment: {
+            title:         { zh: '评论', en: 'Comments' },
+            empty:         { zh: '还没有评论，来发表第一条吧', en: 'Be the first to comment' },
+            namePh:        { zh: '你的名字（默认匿名）', en: 'Your name (anonymous)' },
+            textPh:        { zh: '写下你的想法...', en: 'Share your thoughts...' },
+            submit:        { zh: '发表评论', en: 'Post Comment' },
+            justNow:       { zh: '刚刚', en: 'just now' },
+            minAgo:        { zh: '分钟前', en: 'min ago' },
+            hourAgo:       { zh: '小时前', en: 'h ago' },
+            dayAgo:        { zh: '天前', en: 'd ago' },
+            del:           { zh: '删除', en: 'Delete' },
+            delConfirm:    { zh: '确定要删除这条评论吗？', en: 'Delete this comment?' }
         },
         about: {
             heroTag:       { zh: '关于我', en: 'About Me' },
-            pageTitle:     { zh: '关于鲁三发', en: 'About Lu Sanfa' },
+            pageTitle:     { zh: '关于鲁三发', en: '关于鲁三发' },
             read:          { zh: '阅读', en: 'Read' },
             intro:         { zh: '开发者 · 技术写作爱好者 · 相信代码之外还有更广阔的风景。',
                              en: 'Developer · Technical writer · Believes there is a wider horizon beyond code.' },
@@ -65,11 +86,11 @@
             skills:        { zh: '技能栈', en: 'Skills' }
         },
         footer: {
-            copyright:     { zh: '© 鲁三发', en: '© Lu Sanfa' }
+            copyright:     { zh: '© 鲁三发', en: '© 鲁三发' }
         },
         common: {
             loading:       { zh: '加载中...', en: 'Loading...' },
-            articleSuffix: { zh: ' | 鲁三发', en: ' | Lu Sanfa' }
+            articleSuffix: { zh: ' | 鲁三发', en: ' | 鲁三发' }
         },
         notfound: {
             heroTitle:     { zh: '个人主页', en: '' },

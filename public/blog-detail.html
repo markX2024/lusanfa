@@ -17,12 +17,12 @@
 <canvas id="particles"></canvas>
 
 <nav class="site-nav-fixed">
-    <a href="../index.html" class="logo-text">LU<span>/</span>SANFA</a>
+    <a href="/" class="logo-text">鲁三发</a>
     <div class="nav-right">
         <div class="nav-links">
-            <a href="../index.html" data-i18n="nav.home">首页</a>
-            <a href="blog.html" class="active" data-i18n="nav.blog">博客</a>
-            <a href="about.html" data-i18n="nav.about">关于</a>
+            <a href="/" data-i18n="nav.home">首页</a>
+            <a href="blog" class="active" data-i18n="nav.blog">博客</a>
+            <a href="about" data-i18n="nav.about">关于</a>
         </div>
         <div class="lang-switch">
             <a href="#" data-lang-switch="zh" class="on">中</a>
@@ -32,17 +32,36 @@
     </div>
 </nav>
 
-<main class="article-main">
-    <a href="blog.html" class="back-link" data-i18n="detail.backBlog">← 返回博客</a>
-    <article id="article-container">
-        <p class="loading" data-i18n="common.loading">加载中...</p>
-    </article>
-</main>
+<div class="detail-layout">
+    <aside id="toc-sidebar" class="toc-sidebar">
+        <div class="toc-title" data-i18n="detail.toc">目录</div>
+    </aside>
+
+    <main class="article-main">
+        <a href="blog" class="back-link" data-i18n="detail.backBlog">← 返回博客</a>
+        <article id="article-container">
+            <p class="loading" data-i18n="common.loading">加载中...</p>
+        </article>
+
+        <div id="article-nav" class="article-nav"></div>
+
+        <section id="comment-section" class="comment-section" style="display:none;">
+            <h3 class="comment-title" data-i18n="comment.title">评论</h3>
+            <div class="comment-form">
+                <input type="text" class="comment-name" data-i18n-placeholder="comment.namePh" placeholder="你的名字（默认匿名）">
+                <textarea class="comment-text" rows="3" data-i18n-placeholder="comment.textPh" placeholder="写下你的想法..."></textarea>
+                <button class="comment-submit" data-i18n="comment.submit">发表评论</button>
+            </div>
+            <div class="comment-list"></div>
+        </section>
+    </main>
+</div>
 
 <footer class="site-footer">
-    <div data-i18n="footer.copyright">© Lu Sanfa</div>
+    <div data-i18n="footer.copyright">© 鲁三发</div>
 </footer>
 
+<script src="marked.min.js"></script>
 <script src="i18n.js"></script>
 <script src="main.js"></script>
 <script>
