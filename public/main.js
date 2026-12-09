@@ -163,6 +163,23 @@
         };
     };
 
+    function protectMathBlocks(src) {
+        var blocks = [];
+        var placeholder = function (i) { return '\u0000BLOCK' + i + '\u0000'; };
+        var text = src
+            .replace(/\$\$[\s\S]*?\$\$/g, function (m) { blocks.push(m); return placeholder(blocks.length - 1); })
+            .replace(/\\\[[\s\S]*?\\\]/g, function (m) { blocks.push(m); return placeholder(blocks.length - 1); })
+            .replace(/\\\([\s\S]*?\\\)/g, function (m) { blocks.push(m); return placeholder(blocks.length - 1); })
+            .replace(/\$[^$\n]+\$/g, function (m) { blocks.push(m); return placeholder(blocks.length - 1); });
+        return { text: text, blocks: blocks };
+    }
+
+    function restoreMathBlocks(html, blocks) {
+        return html.replace(/\u0000BLOCK(\d+)\u0000/g, function (_, idx) {
+            return blocks[parseInt(idx, 10)] || '';
+        });
+    }
+
     window.loadArticle = async function (slug) {
         var container = document.getElementById('article-container');
         if (!container) return;
@@ -211,6 +228,10 @@
 
             markedLib.setOptions({ breaks: false });
 
+            var mathProtected = protectMathBlocks(postContent || '');
+            var markedHtml = markedLib.parse(mathProtected.text);
+            markedHtml = restoreMathBlocks(markedHtml, mathProtected.blocks);
+
             var dateStr = formatDate(meta.date);
             var tagsHtml = (meta.tags || []).map(function (tg) {
                 return '<span class="tag">' + escapeHtml(tg) + '</span>';
@@ -226,7 +247,7 @@
                 '<h1 class="article-title">' + escapeHtml(meta.title) + '</h1>' +
                 '<div class="article-meta">' + dateStr + ' · ' + metaExtra + (tagsHtml ? ' · ' + tagsHtml : '') + '</div>' +
                 summaryHtml +
-                '<div class="article-content">' + markedLib.parse(postContent || '') + '</div>';
+                '<div class="article-content">' + markedHtml + '</div>';
 
             if (typeof renderMathInElement === 'function') {
                 renderMathInElement(container, {
@@ -522,6 +543,17 @@
         }
     };
 
+    function themeHues() {
+        var cs = getComputedStyle(document.body);
+        var h1 = parseInt(cs.getPropertyValue('--vortex-hue-1').trim(), 10) || 215;
+        var h2 = parseInt(cs.getPropertyValue('--vortex-hue-2').trim(), 10) || 200;
+        var h3 = parseInt(cs.getPropertyValue('--vortex-hue-3').trim(), 10) || 240;
+        var base = [h1, h2, h3];
+        var star = base[Math.floor(Math.random() * base.length)];
+        var dust = base[Math.floor(Math.random() * base.length)];
+        return { star: star, dust: dust };
+    }
+
     function initParticles() {
         var canvas = document.getElementById('particles');
         if (!canvas) return;
@@ -534,6 +566,7 @@
             H = canvas.height = window.innerHeight;
             var count = Math.min(120, Math.floor((W * H) / 19000));
             particles = [];
+            var hues = themeHues();
             for (var i = 0; i < count; i++) {
                 var isStar = Math.random() > 0.68;
                 particles.push({
@@ -543,7 +576,7 @@
                     vx: (Math.random() - 0.5) * 0.09,
                     vy: (Math.random() - 0.5) * 0.09,
                     alpha: isStar ? Math.random() * 0.55 + 0.38 : Math.random() * 0.38 + 0.10,
-                    hue: isStar ? 46 : 208,
+                    hue: isStar ? hues.star : hues.dust,
                     star: isStar,
                     twinkle: Math.random() * Math.PI * 2
                 });
@@ -634,7 +667,44 @@
         els.forEach(function (el) { observer.observe(el); });
     }
 
+    function initTheme() {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'ember' || saved === 'golden') {
+            document.body.setAttribute('data-theme', saved);
+        }
+
+        var THEMES = [null, 'ember', 'golden'];
+        var ICONS = { null: '🔥', 'ember': '⭐', 'golden': '❄' };
+        var LABELS = { null: '钴蓝星空', 'ember': '火焰', 'golden': '金色' };
+
+        var btn = document.getElementById('theme-toggle');
+        if (btn) {
+            var current = document.body.getAttribute('data-theme');
+            btn.textContent = ICONS[current] || '🔥';
+            btn.title = '当前：' + LABELS[current] + '，点击切换';
+            btn.addEventListener('click', function () {
+                var curIdx = THEMES.indexOf(document.body.getAttribute('data-theme'));
+                var next = THEMES[(curIdx + 1) % THEMES.length];
+                if (next) {
+                    document.body.setAttribute('data-theme', next);
+                    localStorage.setItem('theme', next);
+                } else {
+                    document.body.removeAttribute('data-theme');
+                    localStorage.removeItem('theme');
+                }
+                btn.textContent = ICONS[next] || '🔥';
+                btn.title = '当前：' + LABELS[next] + '，点击切换';
+                var canvas = document.getElementById('particles');
+                if (canvas) {
+                    var event = new Event('resize');
+                    window.dispatchEvent(event);
+                }
+            });
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
+        initTheme();
         if (I) I.applyToDOM();
         initLangSwitch();
         initParticles();
