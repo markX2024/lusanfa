@@ -615,8 +615,14 @@
         }
 
         function resize() {
-            W = canvas.width = window.innerWidth;
-            H = canvas.height = window.innerHeight;
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            W = window.innerWidth;
+            H = window.innerHeight;
+            canvas.width = W * dpr;
+            canvas.height = H * dpr;
+            canvas.style.width = W + 'px';
+            canvas.style.height = H + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             particles = [];
             if (isEmber()) {
                 var sources = [
@@ -624,9 +630,9 @@
                     { x: W * 0.50, y: H - 2, spread: 80 },
                     { x: W * 0.78, y: H - 4, spread: 55 }
                 ];
-                var burstCount = Math.min(100, Math.floor((W * H) / 20000));
-                var emberCount = Math.min(120, Math.floor((W * H) / 16000));
-                var ashCount = Math.min(50, Math.floor((W * H) / 36000));
+                var burstCount = Math.min(40, Math.floor((W * H) / 50000));
+                var emberCount = Math.min(50, Math.floor((W * H) / 40000));
+                var ashCount = Math.min(20, Math.floor((W * H) / 80000));
                 for (var i = 0; i < burstCount; i++) particles.push(newEmberParticle('burst', sources));
                 for (var j = 0; j < emberCount; j++) particles.push(newEmberParticle('ember', sources));
                 for (var k = 0; k < ashCount; k++) particles.push(newEmberParticle('ash', sources));
@@ -634,13 +640,13 @@
             } else if (isSeason()) {
                 var season = document.body.getAttribute('data-theme');
                 var sCount;
-                if (season === 'spring') sCount = Math.min(60, Math.floor((W * H) / 22000));
-                else if (season === 'summer') sCount = Math.min(40, Math.floor((W * H) / 35000));
-                else if (season === 'autumn') sCount = Math.min(55, Math.floor((W * H) / 24000));
-                else sCount = Math.min(80, Math.floor((W * H) / 16000));
+                if (season === 'spring') sCount = Math.min(30, Math.floor((W * H) / 44000));
+                else if (season === 'summer') sCount = Math.min(20, Math.floor((W * H) / 70000));
+                else if (season === 'autumn') sCount = Math.min(28, Math.floor((W * H) / 48000));
+                else sCount = Math.min(40, Math.floor((W * H) / 32000));
                 for (var i = 0; i < sCount; i++) particles.push(newSeasonParticle(season, true));
             } else {
-                var count = Math.min(120, Math.floor((W * H) / 19000));
+                var count = Math.min(50, Math.floor((W * H) / 40000));
                 var hues = themeHues();
                 for (var i = 0; i < count; i++) {
                     var isStar = Math.random() > 0.68;
@@ -993,7 +999,11 @@
             }
         }
 
+        var rafId = null;
+        var running = true;
+
         function draw() {
+            if (!running) return;
             ctx.clearRect(0, 0, W, H);
             if (isEmber()) {
                 drawEmber();
@@ -1002,7 +1012,17 @@
             } else {
                 drawStars();
             }
-            requestAnimationFrame(draw);
+            rafId = requestAnimationFrame(draw);
+        }
+
+        function onVisibility() {
+            if (document.hidden) {
+                running = false;
+                if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+            } else if (!running) {
+                running = true;
+                rafId = requestAnimationFrame(draw);
+            }
         }
 
         window.addEventListener('resize', resize);
@@ -1014,6 +1034,7 @@
             mouse.x = -9999;
             mouse.y = -9999;
         });
+        document.addEventListener('visibilitychange', onVisibility);
         resize();
         draw();
     }
@@ -1022,11 +1043,18 @@
         var glow1 = document.querySelector('.glow-1');
         var glow2 = document.querySelector('.glow-2');
         if (!glow1) return;
+        var rx = 0, ry = 0, pending = false;
         window.addEventListener('mousemove', function (e) {
-            var rx = (e.clientX / window.innerWidth - 0.5) * 2;
-            var ry = (e.clientY / window.innerHeight - 0.5) * 2;
-            glow1.style.transform = 'translate(' + (rx * 24) + 'px, ' + (ry * 24) + 'px)';
-            if (glow2) glow2.style.transform = 'translate(' + (rx * -30) + 'px, ' + (ry * -30) + 'px)';
+            rx = (e.clientX / window.innerWidth - 0.5) * 2;
+            ry = (e.clientY / window.innerHeight - 0.5) * 2;
+            if (!pending) {
+                pending = true;
+                requestAnimationFrame(function () {
+                    glow1.style.transform = 'translate(' + (rx * 24) + 'px, ' + (ry * 24) + 'px)';
+                    if (glow2) glow2.style.transform = 'translate(' + (rx * -30) + 'px, ' + (ry * -30) + 'px)';
+                    pending = false;
+                });
+            }
         });
     }
 
