@@ -106,11 +106,11 @@ body[data-theme="golden"] {
     --vortex-hue-1: 46;
     --vortex-hue-2: 38;
     --vortex-hue-3: 55;
-    --vortex-sat: 88%;
-    --vortex-light: 58%;
-    --ring-a: rgba(255, 210, 74, 0.22);
-    --ring-b: rgba(220, 160, 30, 0.15);
-    --ring-c: rgba(160, 110, 20, 0.10);
+    --vortex-sat: 55%;
+    --vortex-light: 38%;
+    --ring-a: rgba(255, 210, 74, 0.12);
+    --ring-b: rgba(220, 160, 30, 0.08);
+    --ring-c: rgba(160, 110, 20, 0.05);
     --accent-gradient: linear-gradient(135deg, #ffe55c 0%, #ffc125 55%, #ffa020 100%);
     --accent-gradient-soft: linear-gradient(135deg, rgba(255, 229, 92, 0.35) 0%, rgba(255, 193, 37, 0.35) 100%);
     --bg: #110c04;
@@ -151,24 +151,39 @@ body[data-theme="ember"] .glow-2 {
 
 body[data-theme="golden"] .sky-bg {
     background:
-        radial-gradient(ellipse 60% 50% at 18% 28%, rgba(255,210,74,0.72) 0%, transparent 60%),
-        radial-gradient(ellipse 50% 60% at 82% 18%, rgba(232,185,40,0.65) 0%, transparent 55%),
-        radial-gradient(ellipse 70% 55% at 50% 82%, rgba(180,135,20,0.70) 0%, transparent 62%),
+        radial-gradient(ellipse 55% 45% at 15% 20%, rgba(255,210,74,0.28) 0%, transparent 58%),
+        radial-gradient(ellipse 45% 55% at 88% 15%, rgba(232,185,40,0.22) 0%, transparent 55%),
+        radial-gradient(ellipse 65% 50% at 55% 88%, rgba(180,135,20,0.30) 0%, transparent 62%),
         linear-gradient(160deg, #110c04 0%, #221807 42%, #0a0702 100%);
 }
 
 body[data-theme="golden"] .swirls {
     background-image:
-        repeating-conic-gradient(from 0deg at 32% 38%, transparent 0deg, rgba(255,229,92,0.10) 7deg, transparent 16deg, rgba(255,193,37,0.09) 26deg, transparent 38deg),
-        repeating-conic-gradient(from 130deg at 68% 58%, transparent 0deg, rgba(255,240,150,0.08) 9deg, transparent 20deg, rgba(220,160,30,0.14) 32deg, transparent 46deg);
+        repeating-conic-gradient(from 0deg at 32% 38%, transparent 0deg, rgba(255,229,92,0.04) 7deg, transparent 16deg, rgba(255,193,37,0.04) 26deg, transparent 38deg),
+        repeating-conic-gradient(from 130deg at 68% 58%, transparent 0deg, rgba(255,240,150,0.03) 9deg, transparent 20deg, rgba(220,160,30,0.06) 32deg, transparent 46deg);
 }
 
 body[data-theme="golden"] .glow-1 {
-    background: radial-gradient(circle, rgba(255,229,92,0.48) 0%, transparent 62%);
+    background: radial-gradient(circle, rgba(255,229,92,0.18) 0%, transparent 62%);
 }
 
 body[data-theme="golden"] .glow-2 {
-    background: radial-gradient(circle, rgba(255,193,37,0.38) 0%, transparent 62%);
+    background: radial-gradient(circle, rgba(255,193,37,0.14) 0%, transparent 62%);
+}
+
+body[data-theme="golden"] .article-content p,
+body[data-theme="golden"] .article-content li {
+    text-shadow: 0 1px 2px rgba(0,0,0,0.55), 0 0 1px rgba(0,0,0,0.3);
+}
+body[data-theme="golden"] .article-content h1,
+body[data-theme="golden"] .article-content h2,
+body[data-theme="golden"] .article-content h3,
+body[data-theme="golden"] .article-content h4 {
+    text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+}
+body[data-theme="golden"] .article-content .katex,
+body[data-theme="golden"] .article-content .katex * {
+    text-shadow: 0 1px 3px rgba(0,0,0,0.60);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
