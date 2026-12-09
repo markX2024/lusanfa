@@ -63,21 +63,22 @@ app.get('/', (req, res) => {
 });
 
 app.get('/blog', (req, res) => {
-    res.sendFile(path.join(PUBLIC_DIR, 'blog.html'));
+    res.sendFile(path.join(ROOT, 'blog.html'));
 });
 
 app.get('/about', (req, res) => {
-    res.sendFile(path.join(PUBLIC_DIR, 'about.html'));
+    res.sendFile(path.join(ROOT, 'about.html'));
 });
 
 app.get('/blog-detail', (req, res) => {
-    res.sendFile(path.join(PUBLIC_DIR, 'blog-detail.html'));
+    res.sendFile(path.join(ROOT, 'blog-detail.html'));
 });
 
 app.get('/admin/dashboard.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'dashboard.html'));
 });
 
+app.use(express.static(ROOT));
 app.use('/public', express.static(PUBLIC_DIR));
 
 app.get('/api/posts', (req, res) => {

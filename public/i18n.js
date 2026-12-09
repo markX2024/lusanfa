@@ -15,7 +15,7 @@
             readBlog:      { zh: '阅读博客', en: 'Read Blog' },
             aboutMe:       { zh: '关于我', en: 'About Me' },
             scroll:        { zh: '滚动', en: 'Scroll' },
-            since:         { zh: '始于 2024', en: 'Since 2024' }
+            since:         { zh: '始于 2019', en: 'Since 2019' }
         },
         home: {
             latestWriting: { zh: '最新文章', en: 'Latest Writing' },

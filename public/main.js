@@ -35,7 +35,7 @@
     function createPostCard(post) {
         CARD_IDX++;
         var idx = String(CARD_IDX).padStart(2, '0');
-        var html = '<a href="/blog-detail?slug=' + encodeURIComponent(post.slug) + '" class="post-card">' +
+        var html = '<a href="/blog-detail.html?slug=' + encodeURIComponent(post.slug) + '" class="post-card">' +
             '<div>' +
             '<div class="card-num">' + idx + '</div>' +
             '<h3>' + escapeHtml(post.title) + '</h3>' +
@@ -348,13 +348,13 @@
         var next = curIdx - 1 >= 0 ? sortedIndex[curIdx - 1] : null;
         var html = '';
         if (prev) {
-            html += '<a href="/blog-detail?slug=' + encodeURIComponent(prev.slug) + '" class="nav-prev">' +
+            html += '<a href="/blog-detail.html?slug=' + encodeURIComponent(prev.slug) + '" class="nav-prev">' +
                 '<span class="nav-label">&larr; ' + escapeHtml(t('detail.prev')) + '</span>' +
                 '<span class="nav-title">' + escapeHtml(prev.title) + '</span>' +
                 '</a>';
         }
         if (next) {
-            html += '<a href="/blog-detail?slug=' + encodeURIComponent(next.slug) + '" class="nav-next">' +
+            html += '<a href="/blog-detail.html?slug=' + encodeURIComponent(next.slug) + '" class="nav-next">' +
                 '<span class="nav-label">' + escapeHtml(t('detail.next')) + ' &rarr;</span>' +
                 '<span class="nav-title">' + escapeHtml(next.title) + '</span>' +
                 '</a>';
@@ -448,7 +448,7 @@
                 html += '<ul class="archive-list">';
                 groups[y][m].forEach(function (p) {
                     var day = new Date(p.date).getDate();
-                    html += '<li><a href="/blog-detail?slug=' + encodeURIComponent(p.slug) + '">' +
+                    html += '<li><a href="/blog-detail.html?slug=' + encodeURIComponent(p.slug) + '">' +
                         '<span class="archive-day">' + String(day).padStart(2, '0') + '</span>' +
                         '<span class="archive-title">' + escapeHtml(p.title) + '</span>' +
                         (p.tags && p.tags.length ? '<span class="archive-tags">' + p.tags.map(function (tg) { return escapeHtml(tg); }).join(' · ') + '</span>' : '') +
