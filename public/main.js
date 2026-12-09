@@ -561,7 +561,12 @@
         var W, H, particles = [];
         var mouse = { x: -9999, y: -9999 };
 
-        function isEmber() { return document.body.getAttribute('data-theme') === 'ember'; }
+        function isSeason() {
+        var t = document.body.getAttribute('data-theme');
+        return t === 'spring' || t === 'summer' || t === 'autumn' || t === 'winter';
+    }
+
+    function isEmber() { return document.body.getAttribute('data-theme') === 'ember'; }
 
         function newEmberParticle(type, sources) {
             var src = sources[Math.floor(Math.random() * sources.length)];
@@ -626,6 +631,14 @@
                 for (var j = 0; j < emberCount; j++) particles.push(newEmberParticle('ember', sources));
                 for (var k = 0; k < ashCount; k++) particles.push(newEmberParticle('ash', sources));
                 particles._sources = sources;
+            } else if (isSeason()) {
+                var season = document.body.getAttribute('data-theme');
+                var sCount;
+                if (season === 'spring') sCount = Math.min(60, Math.floor((W * H) / 22000));
+                else if (season === 'summer') sCount = Math.min(40, Math.floor((W * H) / 35000));
+                else if (season === 'autumn') sCount = Math.min(55, Math.floor((W * H) / 24000));
+                else sCount = Math.min(80, Math.floor((W * H) / 16000));
+                for (var i = 0; i < sCount; i++) particles.push(newSeasonParticle(season, true));
             } else {
                 var count = Math.min(120, Math.floor((W * H) / 19000));
                 var hues = themeHues();
@@ -810,10 +823,182 @@
             }
         }
 
+        function newSeasonParticle(season, randomY) {
+            var p = { season: season };
+            if (season === 'spring') {
+                p.type = 'petal';
+                p.x = Math.random() * W;
+                p.y = randomY ? Math.random() * H : -10 - Math.random() * 40;
+                p.vx = (Math.random() - 0.5) * 0.6;
+                p.vy = Math.random() * 0.8 + 0.4;
+                p.r = Math.random() * 4 + 3;
+                p.rot = Math.random() * Math.PI * 2;
+                p.rotSpeed = (Math.random() - 0.5) * 0.04;
+                p.hue = Math.random() < 0.6 ? (Math.random() * 20 + 330) : (Math.random() < 0.5 ? 30 : 95);
+                p.alpha = Math.random() * 0.4 + 0.6;
+                p.wobble = Math.random() * Math.PI * 2;
+                p.wobbleSpeed = Math.random() * 0.03 + 0.02;
+                p.sway = Math.random() * 0.4 + 0.2;
+            } else if (season === 'summer') {
+                p.type = 'firefly';
+                p.x = Math.random() * W;
+                p.y = Math.random() * H;
+                p.vx = (Math.random() - 0.5) * 0.3;
+                p.vy = (Math.random() - 0.5) * 0.3;
+                p.r = Math.random() * 1.5 + 1;
+                p.hue = Math.random() * 30 + 50;
+                p.alpha = Math.random() * 0.3 + 0.5;
+                p.flicker = Math.random() * Math.PI * 2;
+                p.flickerSpeed = Math.random() * 0.08 + 0.04;
+                p.targetX = p.x;
+                p.targetY = p.y;
+                p.changeTarget = 0;
+            } else if (season === 'autumn') {
+                p.type = 'leaf';
+                p.x = Math.random() * W;
+                p.y = randomY ? Math.random() * H : -10 - Math.random() * 40;
+                p.vx = Math.random() * 0.6 + 0.3;
+                p.vy = Math.random() * 1.2 + 0.6;
+                p.r = Math.random() * 4 + 3;
+                p.rot = Math.random() * Math.PI * 2;
+                p.rotSpeed = (Math.random() - 0.5) * 0.06;
+                p.hue = Math.random() < 0.4 ? (Math.random() * 25 + 5) : (Math.random() < 0.5 ? (Math.random() * 35 + 25) : (Math.random() * 30 + 40));
+                p.sat = Math.random() * 20 + 65;
+                p.light = Math.random() * 20 + 35;
+                p.alpha = Math.random() * 0.3 + 0.7;
+                p.wobble = Math.random() * Math.PI * 2;
+                p.wobbleSpeed = Math.random() * 0.04 + 0.02;
+                p.sway = Math.random() * 0.6 + 0.3;
+            } else {
+                p.type = 'snow';
+                p.x = Math.random() * W;
+                p.y = randomY ? Math.random() * H : -10 - Math.random() * 60;
+                p.vx = (Math.random() - 0.5) * 0.3;
+                p.vy = Math.random() * 1.2 + 0.4;
+                p.r = Math.random() * 2.5 + 1.2;
+                p.alpha = Math.random() * 0.4 + 0.6;
+                p.hue = 210;
+                p.wobble = Math.random() * Math.PI * 2;
+                p.wobbleSpeed = Math.random() * 0.04 + 0.02;
+                p.sway = Math.random() * 0.8 + 0.4;
+            }
+            return p;
+        }
+
+        function drawSeason() {
+            for (var i = 0; i < particles.length; i++) {
+                var p = particles[i];
+
+                if (p.type === 'petal') {
+                    p.wobble += p.wobbleSpeed;
+                    p.x += p.vx + Math.sin(p.wobble) * p.sway;
+                    p.y += p.vy;
+                    p.rot += p.rotSpeed;
+                    if (p.y > H + 20 || p.x < -30 || p.x > W + 30) {
+                        Object.assign(p, newSeasonParticle('spring', false));
+                    }
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = 'hsl(' + p.hue + ', 75%, 82%)';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.r, p.r * 1.7, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = p.alpha * 0.5;
+                    ctx.fillStyle = 'hsl(' + p.hue + ', 75%, 90%)';
+                    ctx.beginPath();
+                    ctx.ellipse(-p.r * 0.2, -p.r * 0.3, p.r * 0.5, p.r * 0.8, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                } else if (p.type === 'firefly') {
+                    p.changeTarget++;
+                    if (p.changeTarget > 60 + Math.random() * 80) {
+                        p.targetX = p.x + (Math.random() - 0.5) * 120;
+                        p.targetY = p.y + (Math.random() - 0.5) * 120;
+                        p.changeTarget = 0;
+                    }
+                    var dxf = p.targetX - p.x;
+                    var dyf = p.targetY - p.y;
+                    var distf = Math.sqrt(dxf * dxf + dyf * dyf) || 1;
+                    p.vx += (dxf / distf) * 0.015;
+                    p.vy += (dyf / distf) * 0.015;
+                    p.vx *= 0.96;
+                    p.vy *= 0.96;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0) p.x = W;
+                    if (p.x > W) p.x = 0;
+                    if (p.y < 0) p.y = H;
+                    if (p.y > H) p.y = 0;
+                    p.flicker += p.flickerSpeed;
+                    var glowAlpha = p.alpha * (0.5 + 0.5 * Math.sin(p.flicker));
+                    var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 10);
+                    g.addColorStop(0, 'hsla(' + p.hue + ', 95%, 75%, ' + (glowAlpha * 0.9) + ')');
+                    g.addColorStop(0.3, 'hsla(' + p.hue + ', 95%, 65%, ' + (glowAlpha * 0.3) + ')');
+                    g.addColorStop(1, 'hsla(' + p.hue + ', 95%, 65%, 0)');
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r * 10, 0, Math.PI * 2);
+                    ctx.fillStyle = g;
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'hsla(' + p.hue + ', 100%, 88%, ' + glowAlpha + ')';
+                    ctx.fill();
+                } else if (p.type === 'leaf') {
+                    p.wobble += p.wobbleSpeed;
+                    p.x += p.vx + Math.sin(p.wobble) * p.sway;
+                    p.y += p.vy;
+                    p.rot += p.rotSpeed;
+                    if (p.y > H + 20 || p.x < -30 || p.x > W + 30) {
+                        Object.assign(p, newSeasonParticle('autumn', false));
+                    }
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = 'hsl(' + p.hue + ', ' + p.sat + '%, ' + p.light + '%)';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -p.r * 1.5);
+                    ctx.quadraticCurveTo(p.r, -p.r * 0.5, p.r * 0.6, p.r);
+                    ctx.quadraticCurveTo(0, p.r * 0.5, -p.r * 0.6, p.r);
+                    ctx.quadraticCurveTo(-p.r, -p.r * 0.5, 0, -p.r * 1.5);
+                    ctx.fill();
+                    ctx.strokeStyle = 'hsl(' + (p.hue + 10) + ', ' + p.sat + '%, ' + (p.light - 15) + '%)';
+                    ctx.lineWidth = 0.8;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -p.r * 1.5);
+                    ctx.lineTo(0, p.r);
+                    ctx.stroke();
+                    ctx.restore();
+                } else {
+                    p.wobble += p.wobbleSpeed;
+                    p.x += p.vx + Math.sin(p.wobble) * p.sway;
+                    p.y += p.vy;
+                    if (p.y > H + 10) {
+                        Object.assign(p, newSeasonParticle('winter', false));
+                    }
+                    var sg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+                    sg.addColorStop(0, 'hsla(210, 70%, 95%, ' + p.alpha + ')');
+                    sg.addColorStop(1, 'hsla(210, 70%, 95%, 0)');
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2);
+                    ctx.fillStyle = sg;
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'hsla(210, 70%, 95%, ' + (p.alpha * 0.9) + ')';
+                    ctx.fill();
+                }
+            }
+        }
+
         function draw() {
             ctx.clearRect(0, 0, W, H);
             if (isEmber()) {
                 drawEmber();
+            } else if (isSeason()) {
+                drawSeason();
             } else {
                 drawStars();
             }
@@ -860,39 +1045,148 @@
     }
 
     function initTheme() {
+        var SEASON_IMAGES = {
+            spring: ['春1.avif', '春2.avif'],
+            summer: ['夏1.avif', '夏2.avif', '夏3.avif'],
+            autumn: ['秋1.avif', '秋2.avif', '秋3.avif', '秋4.avif', '秋5.avif'],
+            winter: ['冬.avif', '冬2.avif', '冬3.avif', '冬4.avif', '冬5.avif']
+        };
+        var SEASON_PATH = '/public/seasons/';
+        var SLIDE_INTERVAL = 300000;
+        var slideshowTimer = null;
+        var slideshowIdx = 0;
+        var SEASON_KEYS = ['spring', 'summer', 'autumn', 'winter'];
+
+        function stopSlideshow() {
+            if (slideshowTimer) {
+                clearInterval(slideshowTimer);
+                slideshowTimer = null;
+            }
+            document.body.style.removeProperty('background');
+        }
+
+        function startSlideshow(themeKey) {
+            stopSlideshow();
+            var images = SEASON_IMAGES[themeKey];
+            if (!images) return;
+            slideshowIdx = 0;
+            function setBg(idx) {
+                var url = SEASON_PATH + images[idx];
+                document.body.style.setProperty('background', 'url("' + url + '") center/cover fixed no-repeat', 'important');
+            }
+            setBg(0);
+            if (images.length < 2) return;
+            slideshowTimer = setInterval(function () {
+                slideshowIdx = (slideshowIdx + 1) % images.length;
+                setBg(slideshowIdx);
+            }, SLIDE_INTERVAL);
+        }
+
         var saved = localStorage.getItem('theme');
-        if (saved === 'ember' || saved === 'golden') {
+        var validThemes = ['ember', 'golden', 'spring', 'summer', 'autumn', 'winter'];
+        if (validThemes.indexOf(saved) >= 0) {
             document.body.setAttribute('data-theme', saved);
         }
 
-        var THEMES = [null, 'ember', 'golden'];
-        var ICONS = { null: '🔥', 'ember': '⭐', 'golden': '❄' };
-        var LABELS = { null: '钴蓝星空', 'ember': '火焰', 'golden': '金色' };
+        var THEMES = [
+            { key: null,    label: '钴蓝星空', short: '钴蓝', thumb: { type: 'grad', value: 'radial-gradient(circle at 30% 20%, #3a4a7a, #1a2040 50%, #0a0e25)' } },
+            { key: 'ember', label: '火焰',     short: '火焰', thumb: { type: 'grad', value: 'radial-gradient(circle at 60% 70%, #ff6020, #c03010 45%, #200808)' } },
+            { key: 'golden',label: '金色',     short: '金色', thumb: { type: 'grad', value: 'radial-gradient(circle at 50% 40%, #e8c860, #b08028 55%, #3a2808)' } },
+            { key: 'spring',label: '春',       short: '春',   thumb: { type: 'img',  value: SEASON_PATH + SEASON_IMAGES.spring[0] } },
+            { key: 'summer',label: '夏',       short: '夏',   thumb: { type: 'img',  value: SEASON_PATH + SEASON_IMAGES.summer[0] } },
+            { key: 'autumn',label: '秋',       short: '秋',   thumb: { type: 'img',  value: SEASON_PATH + SEASON_IMAGES.autumn[0] } },
+            { key: 'winter',label: '冬',       short: '冬',   thumb: { type: 'img',  value: SEASON_PATH + SEASON_IMAGES.winter[0] } }
+        ];
 
         var btn = document.getElementById('theme-toggle');
-        if (btn) {
-            var current = document.body.getAttribute('data-theme');
-            btn.textContent = ICONS[current] || '🔥';
-            btn.title = '当前：' + LABELS[current] + '，点击切换';
-            btn.addEventListener('click', function () {
-                var curIdx = THEMES.indexOf(document.body.getAttribute('data-theme'));
-                var next = THEMES[(curIdx + 1) % THEMES.length];
-                if (next) {
-                    document.body.setAttribute('data-theme', next);
-                    localStorage.setItem('theme', next);
-                } else {
-                    document.body.removeAttribute('data-theme');
-                    localStorage.removeItem('theme');
-                }
-                btn.textContent = ICONS[next] || '🔥';
-                btn.title = '当前：' + LABELS[next] + '，点击切换';
-                var canvas = document.getElementById('particles');
-                if (canvas) {
-                    var event = new Event('resize');
-                    window.dispatchEvent(event);
-                }
-            });
+        if (!btn) return;
+
+        var currentKey = document.body.getAttribute('data-theme');
+
+        var wrapper = document.createElement('div');
+        wrapper.className = 'theme-selector';
+        btn.parentNode.insertBefore(wrapper, btn);
+        wrapper.appendChild(btn);
+
+        var dropdown = document.createElement('div');
+        dropdown.className = 'theme-dropdown';
+        THEMES.forEach(function (t) {
+            var opt = document.createElement('div');
+            opt.className = 'theme-option';
+            opt.setAttribute('data-theme', t.key == null ? '' : t.key);
+            var thumbStyle = t.thumb.type === 'img'
+                ? 'background-image:url("' + t.thumb.value + '")'
+                : 'background:' + t.thumb.value;
+            opt.innerHTML = '<span class="theme-option-thumb" style="' + thumbStyle + '"></span><span class="theme-option-label">' + t.label + '</span><span class="dot"></span>';
+            dropdown.appendChild(opt);
+        });
+        wrapper.appendChild(dropdown);
+
+        function getMeta(key) {
+            for (var i = 0; i < THEMES.length; i++) if (THEMES[i].key === key) return THEMES[i];
+            return THEMES[0];
         }
+
+        function applyBtnText(key) {
+            var meta = getMeta(key);
+            if (meta.thumb.type === 'img') {
+                btn.style.backgroundImage = 'url("' + meta.thumb.value + '")';
+                btn.style.background = 'url("' + meta.thumb.value + '") center/cover no-repeat';
+                btn.textContent = '';
+            } else {
+                btn.style.backgroundImage = '';
+                btn.style.background = '';
+                btn.textContent = meta.short;
+            }
+        }
+
+        function applyTheme(key) {
+            if (key) {
+                document.body.setAttribute('data-theme', key);
+                localStorage.setItem('theme', key);
+            } else {
+                document.body.removeAttribute('data-theme');
+                localStorage.removeItem('theme');
+            }
+            var meta = getMeta(key);
+            btn.title = '当前：' + meta.label;
+            applyBtnText(key);
+            var opts = dropdown.querySelectorAll('.theme-option');
+            opts.forEach(function (o) {
+                var k = o.getAttribute('data-theme');
+                o.classList.toggle('active', k === (key || ''));
+            });
+            var canvas = document.getElementById('particles');
+            if (canvas) {
+                window.dispatchEvent(new Event('resize'));
+            }
+            if (SEASON_KEYS.indexOf(key) >= 0) {
+                startSlideshow(key);
+            } else {
+                stopSlideshow();
+            }
+        }
+
+        applyTheme(currentKey);
+
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            dropdown.classList.toggle('open');
+        });
+
+        dropdown.addEventListener('click', function (e) {
+            var opt = e.target.closest('.theme-option');
+            if (!opt) return;
+            var key = opt.getAttribute('data-theme') || null;
+            applyTheme(key);
+            dropdown.classList.remove('open');
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!wrapper.contains(e.target)) {
+                dropdown.classList.remove('open');
+            }
+        });
     }
 
     document.addEventListener('DOMContentLoaded', function () {
