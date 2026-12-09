@@ -6,7 +6,7 @@
             about:  { zh: '关于', en: 'About' }
         },
         hero: {
-            tag:           { zh: '开发者 · 写作者 · 探索者', en: 'Developer · Writer · Explorer' },
+            tag:           { zh: '开发 · 写作 · 探索', en: 'Developer · Writer · Explorer' },
             line1:         { zh: '总有一天你会离开', en: "One day you'll leave" },
             line2:         { zh: '将这世界抛在身后', en: 'this world behind' },
             line3:         { zh: '所以活出值得铭记的人生', en: 'So live a life you will remember' },
@@ -61,7 +61,7 @@
             heroTag:       { zh: '关于我', en: 'About Me' },
             pageTitle:     { zh: '关于鲁三发', en: '关于鲁三发' },
             read:          { zh: '阅读', en: 'Read' },
-            intro:         { zh: '开发者 · 技术写作爱好者 · 相信代码之外还有更广阔的风景。',
+            intro:         { zh: '开发 · 写作 · 相信代码之外还有更广阔的风景。',
                              en: 'Developer · Technical writer · Believes there is a wider horizon beyond code.' },
             poemTitle:     { zh: '前赤壁赋', en: 'Red Cliff Rhapsody' },
             poemL1:        { zh: '寄蜉蝣于天地', en: 'Like mayflies we drift between heaven and earth' },

@@ -59,7 +59,19 @@ function deletePostFile(filename) {
 }
 
 app.get('/', (req, res) => {
-    res.redirect('/admin/dashboard.html');
+    res.sendFile(path.join(ROOT, 'index.html'));
+});
+
+app.get('/blog', (req, res) => {
+    res.sendFile(path.join(PUBLIC_DIR, 'blog.html'));
+});
+
+app.get('/about', (req, res) => {
+    res.sendFile(path.join(PUBLIC_DIR, 'about.html'));
+});
+
+app.get('/blog-detail', (req, res) => {
+    res.sendFile(path.join(PUBLIC_DIR, 'blog-detail.html'));
 });
 
 app.get('/admin/dashboard.html', (req, res) => {

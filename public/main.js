@@ -18,7 +18,7 @@
 
     async function loadPosts() {
         try {
-            var res = await fetch('posts/index.json');
+            var res = await fetch('/public/posts/index.json');
             if (!res.ok) return [];
             var posts = await res.json();
             return posts.sort(function (a, b) {
@@ -35,7 +35,7 @@
     function createPostCard(post) {
         CARD_IDX++;
         var idx = String(CARD_IDX).padStart(2, '0');
-        var html = '<a href="blog-detail?slug=' + encodeURIComponent(post.slug) + '" class="post-card">' +
+        var html = '<a href="/blog-detail?slug=' + encodeURIComponent(post.slug) + '" class="post-card">' +
             '<div>' +
             '<div class="card-num">' + idx + '</div>' +
             '<h3>' + escapeHtml(post.title) + '</h3>' +
@@ -170,7 +170,7 @@
         var commentSection = document.getElementById('comment-section');
         var navContainer = document.getElementById('article-nav');
         try {
-            var idxRes = await fetch('posts/index.json');
+            var idxRes = await fetch('/public/posts/index.json');
             if (!idxRes.ok) throw new Error('index not found');
             var index = await idxRes.json();
             var sortedIndex = index.slice().sort(function (a, b) {
@@ -185,10 +185,14 @@
                 postContent = meta.content;
             } else if (meta.filename) {
                 try {
-                    var fileRes = await fetch('posts/' + meta.filename);
+                    var fileRes = await fetch('/public/posts/' + meta.filename);
                     if (fileRes.ok) {
-                        var full = await fileRes.json();
-                        postContent = full.content || '';
+                        if (/\.md$/i.test(meta.filename)) {
+                            postContent = await fileRes.text();
+                        } else {
+                            var full = await fileRes.json();
+                            postContent = full.content || '';
+                        }
                     }
                 } catch (e2) {}
             }
@@ -344,13 +348,13 @@
         var next = curIdx - 1 >= 0 ? sortedIndex[curIdx - 1] : null;
         var html = '';
         if (prev) {
-            html += '<a href="blog-detail?slug=' + encodeURIComponent(prev.slug) + '" class="nav-prev">' +
+            html += '<a href="/blog-detail?slug=' + encodeURIComponent(prev.slug) + '" class="nav-prev">' +
                 '<span class="nav-label">&larr; ' + escapeHtml(t('detail.prev')) + '</span>' +
                 '<span class="nav-title">' + escapeHtml(prev.title) + '</span>' +
                 '</a>';
         }
         if (next) {
-            html += '<a href="blog-detail?slug=' + encodeURIComponent(next.slug) + '" class="nav-next">' +
+            html += '<a href="/blog-detail?slug=' + encodeURIComponent(next.slug) + '" class="nav-next">' +
                 '<span class="nav-label">' + escapeHtml(t('detail.next')) + ' &rarr;</span>' +
                 '<span class="nav-title">' + escapeHtml(next.title) + '</span>' +
                 '</a>';
@@ -444,7 +448,7 @@
                 html += '<ul class="archive-list">';
                 groups[y][m].forEach(function (p) {
                     var day = new Date(p.date).getDate();
-                    html += '<li><a href="blog-detail?slug=' + encodeURIComponent(p.slug) + '">' +
+                    html += '<li><a href="/blog-detail?slug=' + encodeURIComponent(p.slug) + '">' +
                         '<span class="archive-day">' + String(day).padStart(2, '0') + '</span>' +
                         '<span class="archive-title">' + escapeHtml(p.title) + '</span>' +
                         (p.tags && p.tags.length ? '<span class="archive-tags">' + p.tags.map(function (tg) { return escapeHtml(tg); }).join(' · ') + '</span>' : '') +
