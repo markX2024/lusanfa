@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | 鲁三发</title>
+    <meta name="description" content="关于鲁三发的个人介绍">
+    <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+
+<div class="sky-bg"></div>
+<div class="swirls"></div>
+<div class="brush"></div>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<canvas id="particles"></canvas>
+
+<nav class="site-nav-fixed">
+    <a href="/" class="logo-text">鲁三发</a>
+    <div class="nav-right">
+        <div class="nav-links">
+            <a href="/" data-i18n="nav.home">首页</a>
+            <a href="/blog.html" data-i18n="nav.blog">博客</a>
+            <a href="/about.html" class="active" data-i18n="nav.about">关于</a>
+        </div>
+        <div class="lang-switch">
+            <a href="#" data-lang-switch="zh" class="on">中</a>
+            <span class="sep">/</span>
+            <a href="#" data-lang-switch="en">EN</a>
+        </div>
+    </div>
+</nav>
+
+
+<main class="page-main">
+    <div class="about-content">
+        <h1 class="about-title">
+            <span class="thin" data-i18n="hero.line1">One day you’ll leave</span><br>
+            <span class="accent" data-i18n="hero.line2">this world behind</span><br>
+            <span class="thin" data-i18n="hero.line3">So live a life you will remember</span>
+        </h1>
+
+        <div class="poem-block">
+            <div class="poem-split">
+                <div class="poem-col poem-col-left">
+                    <div class="poem-body">
+                        <p data-i18n="about.poemL1">寄蜉蝣于天地</p>
+                        <p data-i18n="about.poemL2">渺沧海之一粟</p>
+                        <p data-i18n="about.poemL3">哀吾生之须臾</p>
+                        <p data-i18n="about.poemL4">羡长江之无穷</p>
+                        <p data-i18n="about.poemL5">挟飞仙以遨游</p>
+                        <p data-i18n="about.poemL6">抱明月而长终</p>
+                    </div>
+                </div>
+                <div class="poem-col poem-col-right">
+                    <div class="poem-body">
+                        <p data-i18n="about.poemL7">逝者如斯，而未尝往也。</p>
+                        <p data-i18n="about.poemL8">自其变者而观之，</p>
+                        <p data-i18n="about.poemL9">则天地曾不能以一瞬；</p>
+                        <p data-i18n="about.poemL10">自其不变者而观之，</p>
+                        <p data-i18n="about.poemL11">则物与我皆无尽也。</p>
+                        <p data-i18n="about.poemL12">而又何羡乎！</p>
+                        <p data-i18n="about.poemL13">且夫天地之间，物各有主，</p>
+                        <p data-i18n="about.poemL14">苟非吾之所有，虽一毫而莫取。</p>
+                        <p data-i18n="about.poemL15">惟江上之清风，与山间之明月，</p>
+                        <p data-i18n="about.poemL16">耳得之而为声，目遇之而成色，</p>
+                        <p data-i18n="about.poemL17">取之无禁，用之不竭，</p>
+                        <p data-i18n="about.poemL18">是造物者之无尽藏也，而吾与子之所共适。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 data-i18n="about.contact">联系方式</h2>
+        <ul class="contact-list">
+            <li>EMAIL &nbsp;·&nbsp; a1253280434@163.com</li>
+        </ul>
+
+        <h2 data-i18n="about.skills">技能栈</h2>
+        <div class="tag-cloud">
+            <span class="tag">AI-炼金师</span>
+        </div>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div data-i18n="footer.copyright">© Lu Sanfa</div>
+</footer>
+
+<script src="/public/i18n.js"></script>
+<script src="/public/main.js"></script>
+</body>
+</html>
