@@ -46,10 +46,19 @@
 
 <main class="page-main">
     <div class="blog-controls">
-        <input type="text" id="search-input" data-i18n-placeholder="blog.searchPh" placeholder="搜索文章..." class="search-input">
-        <select id="tag-filter" class="tag-filter">
-            <option value="" data-i18n="blog.allTags">全部标签</option>
-        </select>
+        <div class="blog-cat-tabs" id="cat-tabs">
+            <button class="cat-tab on" data-cat="">全部</button>
+            <button class="cat-tab" data-cat="数学">数学</button>
+            <button class="cat-tab" data-cat="大模型">大模型</button>
+            <button class="cat-tab" data-cat="Agent">Agent</button>
+            <button class="cat-tab" data-cat="架构">架构</button>
+        </div>
+        <div class="blog-filter-row">
+            <input type="text" id="search-input" data-i18n-placeholder="blog.searchPh" placeholder="搜索文章..." class="search-input">
+            <select id="tag-filter" class="tag-filter">
+                <option value="" data-i18n="blog.allTags">全部标签</option>
+            </select>
+        </div>
     </div>
 
     <div id="all-posts" class="post-cards-grid">

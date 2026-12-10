@@ -71,10 +71,23 @@
         var searchInput = document.getElementById('search-input');
         var tagFilter = document.getElementById('tag-filter');
         var viewToggle = document.getElementById('view-toggle');
+        var catTabs = document.getElementById('cat-tabs');
         if (!container) return;
+
+        var CAT_ORDER = ['数学', '大模型', 'Agent', '架构'];
+
+        function inferCategory(p) {
+            var tags = p.tags || [];
+            for (var i = 0; i < CAT_ORDER.length - 1; i++) {
+                if (tags.indexOf(CAT_ORDER[i]) >= 0) return CAT_ORDER[i];
+            }
+            return '架构';
+        }
 
         var allPosts = await loadPosts();
         cachedPosts = allPosts;
+        allPosts.forEach(function (p) { p._cat = inferCategory(p); });
+
         if (allPosts.length === 0) {
             container.style.display = 'none';
             if (archiveContainer) archiveContainer.style.display = 'none';
@@ -103,7 +116,17 @@
 
         updateTagFilter();
 
+        var currentCat = '';
+
         function renderCards(filtered) {
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                if (emptyState) emptyState.style.display = 'block';
+                container.style.display = 'none';
+                if (archiveContainer) archiveContainer.style.display = 'none';
+                return;
+            }
+            if (emptyState) emptyState.style.display = 'none';
             CARD_IDX = 0;
             container.innerHTML = filtered.map(createPostCard).join('');
             container.style.display = '';
@@ -131,13 +154,25 @@
                     (p.excerpt || '').toLowerCase().includes(keyword) ||
                     (p.tags || []).some(function (tg) { return tg.toLowerCase().includes(keyword); });
                 var mt = !tag || (p.tags || []).indexOf(tag) !== -1;
-                return mk && mt;
+                var mc = !currentCat || p._cat === currentCat;
+                return mk && mt && mc;
             });
             if (currentView === 'archive') {
                 renderArchiveView(filtered);
             } else {
                 renderCards(filtered);
             }
+        }
+
+        if (catTabs) {
+            catTabs.querySelectorAll('.cat-tab').forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    catTabs.querySelectorAll('.cat-tab').forEach(function (t) { t.classList.remove('on'); });
+                    tab.classList.add('on');
+                    currentCat = tab.getAttribute('data-cat') || '';
+                    doFilter();
+                });
+            });
         }
 
         if (viewToggle) {
