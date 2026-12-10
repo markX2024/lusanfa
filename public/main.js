@@ -1118,7 +1118,7 @@
             opt.className = 'theme-option';
             opt.setAttribute('data-theme', t.key == null ? '' : t.key);
             var thumbStyle = t.thumb.type === 'img'
-                ? 'background-image:url("' + encUrl(t.thumb.value) + '")'
+                ? "background-image:url('" + encUrl(t.thumb.value) + "')"
                 : 'background:' + t.thumb.value;
             opt.innerHTML = '<span class="theme-option-thumb" style="' + thumbStyle + '"></span><span class="theme-option-label">' + t.label + '</span>' +
                 (t.seasonImages ? '<span class="theme-arrow">›</span>' : '<span class="dot"></span>');
@@ -1132,7 +1132,7 @@
                     var subOpt = document.createElement('div');
                     subOpt.className = 'theme-option theme-season-thumb';
                     subOpt.setAttribute('data-season-img', imgName);
-                    subOpt.innerHTML = '<span class="theme-option-thumb" style="background-image:url(&quot;' + url + '&quot;)"></span>' +
+                    subOpt.innerHTML = "<span class=\"theme-option-thumb\" style=\"background-image:url('" + url + "')\"></span>" +
                         '<span class="theme-option-label">' + imgName.replace(/\.[^.]+$/, '') + '</span><span class="dot"></span>';
                     sub.appendChild(subOpt);
                 });
@@ -1154,7 +1154,7 @@
 
         function applyBtnText(key, imgName) {
             if (SEASON_KEYS.indexOf(key) >= 0 && imgName) {
-                var url = SEASON_PATH + imgName;
+                var url = encUrl(SEASON_PATH + imgName);
                 btn.style.backgroundImage = '';
                 btn.style.background = 'url("' + url + '") center/cover no-repeat';
                 btn.textContent = '';
@@ -1162,7 +1162,7 @@
                 var meta = getMeta(key);
                 if (meta.thumb.type === 'img') {
                     btn.style.backgroundImage = '';
-                    btn.style.background = 'url("' + meta.thumb.value + '") center/cover no-repeat';
+                    btn.style.background = 'url("' + encUrl(meta.thumb.value) + '") center/cover no-repeat';
                     btn.textContent = '';
                 } else {
                     btn.style.backgroundImage = '';
@@ -1174,7 +1174,7 @@
 
         function setSeasonBackground(imgName) {
             if (imgName) {
-                var url = SEASON_PATH + imgName;
+                var url = encUrl(SEASON_PATH + imgName);
                 document.body.style.setProperty('background', 'url("' + url + '") center/cover fixed no-repeat', 'important');
                 document.body.setAttribute('data-season-img', imgName);
             } else {
