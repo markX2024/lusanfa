@@ -42,8 +42,12 @@ function generateSlug(title) {
 function readPostFile(filename) {
     const filepath = path.join(POSTS_DIR, filename);
     if (!fs.existsSync(filepath)) return null;
+    const raw = fs.readFileSync(filepath, 'utf8');
+    if (filename.endsWith('.md')) {
+        return { content: raw };
+    }
     try {
-        return JSON.parse(fs.readFileSync(filepath, 'utf8'));
+        return JSON.parse(raw);
     } catch (e) {
         return null;
     }
@@ -56,6 +60,19 @@ function writePostFile(filename, data) {
 function deletePostFile(filename) {
     const filepath = path.join(POSTS_DIR, filename);
     if (fs.existsSync(filepath)) fs.unlinkSync(filepath);
+}
+
+function getPostContent(meta) {
+    const filepath = path.join(POSTS_DIR, meta.filename);
+    if (!fs.existsSync(filepath)) return null;
+    const raw = fs.readFileSync(filepath, 'utf8');
+    if (meta.filename.endsWith('.md')) return raw;
+    try {
+        const obj = JSON.parse(raw);
+        return obj.content || null;
+    } catch (e) {
+        return null;
+    }
 }
 
 app.get('/', (req, res) => {
@@ -91,9 +108,16 @@ app.get('/api/posts/:slug', (req, res) => {
     const index = readIndex();
     const meta = index.find(p => p.slug === req.params.slug);
     if (!meta) return res.status(404).json({ error: 'Post not found' });
-    const post = readPostFile(meta.filename);
-    if (!post) return res.status(404).json({ error: 'Post file not found' });
-    res.json(post);
+    const content = getPostContent(meta);
+    if (content === null) return res.status(404).json({ error: 'Post file not found' });
+    res.json({
+        slug: meta.slug,
+        title: meta.title,
+        excerpt: meta.excerpt,
+        tags: meta.tags,
+        date: meta.date,
+        content
+    });
 });
 
 app.post('/api/posts', (req, res) => {
@@ -110,23 +134,17 @@ app.post('/api/posts', (req, res) => {
     }
 
     const finalDate = date || new Date().toISOString().slice(0, 10);
-    const postData = {
-        slug: finalSlug,
-        title,
-        excerpt: excerpt || content.slice(0, 100),
-        tags: Array.isArray(tags) ? tags : (tags ? String(tags).split(',').map(t => t.trim()).filter(Boolean) : []),
-        date: finalDate,
-        content
-    };
+    const finalTags = Array.isArray(tags) ? tags : (tags ? String(tags).split(',').map(t => t.trim()).filter(Boolean) : []);
 
-    const filename = finalSlug + '.json';
-    writePostFile(filename, postData);
+    const filename = finalSlug + '.md';
+    const filePath = path.join(POSTS_DIR, filename);
+    fs.writeFileSync(filePath, content, 'utf8');
 
     index.push({
         slug: finalSlug,
         title,
         excerpt: excerpt || content.slice(0, 100),
-        tags: postData.tags,
+        tags: finalTags,
         date: finalDate,
         filename
     });
@@ -141,25 +159,31 @@ app.put('/api/posts/:slug', (req, res) => {
     if (idx === -1) return res.status(404).json({ error: 'Post not found' });
 
     const meta = index[idx];
-    const post = readPostFile(meta.filename);
-    if (!post) return res.status(404).json({ error: 'Post file not found' });
+    const isMd = meta.filename.endsWith('.md');
+    const contentPath = path.join(POSTS_DIR, meta.filename);
 
     const { title, excerpt, content, tags } = req.body;
     const finalTags = Array.isArray(tags) ? tags : (tags ? String(tags).split(',').map(t => t.trim()).filter(Boolean) : []);
 
-    const updated = Object.assign({}, post, {
-        title: title || post.title,
-        excerpt: excerpt !== undefined ? excerpt : post.excerpt,
-        content: content || post.content,
-        tags: finalTags
-    });
-
-    writePostFile(meta.filename, updated);
+    if (content !== undefined && content !== null) {
+        if (isMd) {
+            fs.writeFileSync(contentPath, content, 'utf8');
+        } else {
+            const post = readPostFile(meta.filename);
+            const updated = Object.assign({}, post, {
+                title: title || post.title,
+                excerpt: excerpt !== undefined ? excerpt : post.excerpt,
+                content,
+                tags: finalTags
+            });
+            writePostFile(meta.filename, updated);
+        }
+    }
 
     index[idx] = {
         slug: meta.slug,
-        title: updated.title,
-        excerpt: updated.excerpt,
+        title: title || meta.title,
+        excerpt: excerpt !== undefined ? excerpt : meta.excerpt,
         tags: finalTags,
         date: meta.date,
         filename: meta.filename
