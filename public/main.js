@@ -1080,37 +1080,10 @@
             winter: ['冬.avif', '冬2.avif', '冬3.avif', '冬4.avif', '冬5.avif']
         };
         var SEASON_PATH = '/public/seasons/';
-        var SLIDE_INTERVAL = 300000;
-        var slideshowTimer = null;
-        var slideshowIdx = 0;
         var SEASON_KEYS = ['spring', 'summer', 'autumn', 'winter'];
 
-        function stopSlideshow() {
-            if (slideshowTimer) {
-                clearInterval(slideshowTimer);
-                slideshowTimer = null;
-            }
-            document.body.style.removeProperty('background');
-        }
-
-        function startSlideshow(themeKey) {
-            stopSlideshow();
-            var images = SEASON_IMAGES[themeKey];
-            if (!images) return;
-            slideshowIdx = 0;
-            function setBg(idx) {
-                var url = SEASON_PATH + images[idx];
-                document.body.style.setProperty('background', 'url("' + url + '") center/cover fixed no-repeat', 'important');
-            }
-            setBg(0);
-            if (images.length < 2) return;
-            slideshowTimer = setInterval(function () {
-                slideshowIdx = (slideshowIdx + 1) % images.length;
-                setBg(slideshowIdx);
-            }, SLIDE_INTERVAL);
-        }
-
         var saved = localStorage.getItem('theme');
+        var savedBg = localStorage.getItem('seasonBg');
         var validThemes = ['ember', 'golden', 'spring', 'summer', 'autumn', 'winter'];
         if (validThemes.indexOf(saved) >= 0) {
             document.body.setAttribute('data-theme', saved);
@@ -1120,10 +1093,10 @@
             { key: null,    label: '钴蓝星空', short: '钴蓝', thumb: { type: 'grad', value: 'radial-gradient(circle at 30% 20%, #3a4a7a, #1a2040 50%, #0a0e25)' } },
             { key: 'ember', label: '火焰',     short: '火焰', thumb: { type: 'grad', value: 'radial-gradient(circle at 60% 70%, #ff6020, #c03010 45%, #200808)' } },
             { key: 'golden',label: '金色',     short: '金色', thumb: { type: 'grad', value: 'radial-gradient(circle at 50% 40%, #e8c860, #b08028 55%, #3a2808)' } },
-            { key: 'spring',label: '春',       short: '春',   thumb: { type: 'img',  value: SEASON_PATH + SEASON_IMAGES.spring[0] } },
-            { key: 'summer',label: '夏',       short: '夏',   thumb: { type: 'img',  value: SEASON_PATH + SEASON_IMAGES.summer[0] } },
-            { key: 'autumn',label: '秋',       short: '秋',   thumb: { type: 'img',  value: SEASON_PATH + SEASON_IMAGES.autumn[0] } },
-            { key: 'winter',label: '冬',       short: '冬',   thumb: { type: 'img',  value: SEASON_PATH + SEASON_IMAGES.winter[0] } }
+            { key: 'spring',label: '春',       short: '春',   thumb: { type: 'img',  value: SEASON_PATH + SEASON_IMAGES.spring[0] }, seasonImages: SEASON_IMAGES.spring },
+            { key: 'summer',label: '夏',       short: '夏',   thumb: { type: 'img',  value: SEASON_PATH + SEASON_IMAGES.summer[0] }, seasonImages: SEASON_IMAGES.summer },
+            { key: 'autumn',label: '秋',       short: '秋',   thumb: { type: 'img',  value: SEASON_PATH + SEASON_IMAGES.autumn[0] }, seasonImages: SEASON_IMAGES.autumn },
+            { key: 'winter',label: '冬',       short: '冬',   thumb: { type: 'img',  value: SEASON_PATH + SEASON_IMAGES.winter[0] }, seasonImages: SEASON_IMAGES.winter }
         ];
 
         var btn = document.getElementById('theme-toggle');
@@ -1145,8 +1118,24 @@
             var thumbStyle = t.thumb.type === 'img'
                 ? 'background-image:url("' + t.thumb.value + '")'
                 : 'background:' + t.thumb.value;
-            opt.innerHTML = '<span class="theme-option-thumb" style="' + thumbStyle + '"></span><span class="theme-option-label">' + t.label + '</span><span class="dot"></span>';
+            opt.innerHTML = '<span class="theme-option-thumb" style="' + thumbStyle + '"></span><span class="theme-option-label">' + t.label + '</span>' +
+                (t.seasonImages ? '<span class="theme-arrow">›</span>' : '<span class="dot"></span>');
             dropdown.appendChild(opt);
+
+            if (t.seasonImages) {
+                var sub = document.createElement('div');
+                sub.className = 'theme-season-sub';
+                t.seasonImages.forEach(function (imgName) {
+                    var url = SEASON_PATH + imgName;
+                    var subOpt = document.createElement('div');
+                    subOpt.className = 'theme-option theme-season-thumb';
+                    subOpt.setAttribute('data-season-img', imgName);
+                    subOpt.innerHTML = '<span class="theme-option-thumb" style="background-image:url(&quot;' + url + '&quot;)"></span>' +
+                        '<span class="theme-option-label">' + imgName.replace(/\.[^.]+$/, '') + '</span><span class="dot"></span>';
+                    sub.appendChild(subOpt);
+                });
+                dropdown.appendChild(sub);
+            }
         });
         wrapper.appendChild(dropdown);
 
@@ -1155,20 +1144,49 @@
             return THEMES[0];
         }
 
-        function applyBtnText(key) {
-            var meta = getMeta(key);
-            if (meta.thumb.type === 'img') {
-                btn.style.backgroundImage = 'url("' + meta.thumb.value + '")';
-                btn.style.background = 'url("' + meta.thumb.value + '") center/cover no-repeat';
+        function getSeasonBgKey(themeKey, imgName) {
+            var meta = getMeta(themeKey);
+            if (!meta.seasonImages) return null;
+            return SEASON_PATH + imgName;
+        }
+
+        function applyBtnText(key, imgName) {
+            if (SEASON_KEYS.indexOf(key) >= 0 && imgName) {
+                var url = SEASON_PATH + imgName;
+                btn.style.backgroundImage = '';
+                btn.style.background = 'url("' + url + '") center/cover no-repeat';
                 btn.textContent = '';
             } else {
-                btn.style.backgroundImage = '';
-                btn.style.background = '';
-                btn.textContent = meta.short;
+                var meta = getMeta(key);
+                if (meta.thumb.type === 'img') {
+                    btn.style.backgroundImage = '';
+                    btn.style.background = 'url("' + meta.thumb.value + '") center/cover no-repeat';
+                    btn.textContent = '';
+                } else {
+                    btn.style.backgroundImage = '';
+                    btn.style.background = '';
+                    btn.textContent = meta.short;
+                }
             }
         }
 
-        function applyTheme(key) {
+        function setSeasonBackground(imgName) {
+            if (imgName) {
+                var url = SEASON_PATH + imgName;
+                document.body.style.setProperty('background', 'url("' + url + '") center/cover fixed no-repeat', 'important');
+                document.body.setAttribute('data-season-img', imgName);
+            } else {
+                document.body.style.removeProperty('background');
+                document.body.removeAttribute('data-season-img');
+            }
+        }
+
+        function clearSeasonBackground() {
+            document.body.style.removeProperty('background');
+            document.body.removeAttribute('data-season-img');
+        }
+
+        function applyTheme(key, imgName) {
             if (key) {
                 document.body.setAttribute('data-theme', key);
                 localStorage.setItem('theme', key);
@@ -1176,26 +1194,54 @@
                 document.body.removeAttribute('data-theme');
                 localStorage.removeItem('theme');
             }
+
+            if (SEASON_KEYS.indexOf(key) >= 0) {
+                var useImg = imgName;
+                if (!useImg) {
+                    var savedSub = localStorage.getItem('seasonBg');
+                    var meta = getMeta(key);
+                    if (savedSub && meta.seasonImages.indexOf(savedSub) >= 0) {
+                        useImg = savedSub;
+                    } else {
+                        useImg = meta.seasonImages[0];
+                    }
+                }
+                localStorage.setItem('seasonBg', useImg);
+                setSeasonBackground(useImg);
+            } else {
+                localStorage.removeItem('seasonBg');
+                clearSeasonBackground();
+            }
+
             var meta = getMeta(key);
             btn.title = '当前：' + meta.label;
-            applyBtnText(key);
-            var opts = dropdown.querySelectorAll('.theme-option');
-            opts.forEach(function (o) {
+            applyBtnText(key, SEASON_KEYS.indexOf(key) >= 0 ? (imgName || localStorage.getItem('seasonBg')) : null);
+
+            dropdown.querySelectorAll('.theme-option').forEach(function (o) {
                 var k = o.getAttribute('data-theme');
-                o.classList.toggle('active', k === (key || ''));
+                var si = o.getAttribute('data-season-img');
+                if (k !== null) {
+                    o.classList.toggle('active', k === (key || ''));
+                } else if (si !== null) {
+                    var curKey = document.body.getAttribute('data-theme');
+                    var curImg = document.body.getAttribute('data-season-img');
+                    o.classList.toggle('active', curKey && curImg && si === curImg && SEASON_KEYS.indexOf(curKey) >= 0);
+                }
             });
+
+            dropdown.querySelectorAll('.theme-season-sub').forEach(function (sub) {
+                var parentOpt = sub.previousElementSibling;
+                var pk = parentOpt.getAttribute('data-theme');
+                sub.classList.toggle('open', pk === key);
+            });
+
             var canvas = document.getElementById('particles');
             if (canvas) {
                 window.dispatchEvent(new Event('resize'));
             }
-            if (SEASON_KEYS.indexOf(key) >= 0) {
-                startSlideshow(key);
-            } else {
-                stopSlideshow();
-            }
         }
 
-        applyTheme(currentKey);
+        applyTheme(currentKey, savedBg);
 
         btn.addEventListener('click', function (e) {
             e.stopPropagation();
@@ -1203,9 +1249,37 @@
         });
 
         dropdown.addEventListener('click', function (e) {
+            var seasonSubOpt = e.target.closest('.theme-season-thumb');
+            if (seasonSubOpt) {
+                var parentSub = seasonSubOpt.closest('.theme-season-sub');
+                var parentOpt = parentSub.previousElementSibling;
+                var themeKey = parentOpt.getAttribute('data-theme') || null;
+                var imgName = seasonSubOpt.getAttribute('data-season-img');
+                applyTheme(themeKey, imgName);
+                dropdown.classList.remove('open');
+                return;
+            }
+
             var opt = e.target.closest('.theme-option');
             if (!opt) return;
+            if (opt.classList.contains('theme-season-thumb')) return;
             var key = opt.getAttribute('data-theme') || null;
+
+            var meta = getMeta(key);
+            if (meta && meta.seasonImages) {
+                var sub = opt.nextElementSibling;
+                var anyOpen = false;
+                dropdown.querySelectorAll('.theme-season-sub').forEach(function (s) {
+                    if (s.classList.contains('open')) { anyOpen = true; s.classList.remove('open'); }
+                });
+                if (sub && sub.classList.contains('theme-season-sub') && !sub.classList.contains('open')) {
+                    sub.classList.add('open');
+                    anyOpen = true;
+                }
+                if (anyOpen) e.stopPropagation();
+                return;
+            }
+
             applyTheme(key);
             dropdown.classList.remove('open');
         });
@@ -1213,6 +1287,9 @@
         document.addEventListener('click', function (e) {
             if (!wrapper.contains(e.target)) {
                 dropdown.classList.remove('open');
+                dropdown.querySelectorAll('.theme-season-sub').forEach(function (s) {
+                    s.classList.remove('open');
+                });
             }
         });
     }

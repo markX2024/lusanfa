@@ -1319,6 +1319,37 @@ body {
     background: #5ec8ff;
     box-shadow: 0 0 8px #5ec8ff;
 }
+.theme-arrow {
+    font-size: 16px;
+    color: rgba(230, 232, 240, 0.55);
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+.theme-option[data-theme].active .theme-arrow {
+    color: #5ec8ff;
+}
+.theme-season-sub {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.28s ease;
+    padding-left: 8px;
+    border-left: 1px dashed rgba(255, 255, 255, 0.18);
+    margin-left: 14px;
+}
+.theme-season-sub.open {
+    max-height: 400px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+.theme-season-thumb {
+    font-size: 12px;
+    padding: 6px 10px;
+}
+.theme-season-thumb .theme-option-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+}
 
 .lang-switch {
     display: inline-flex;
