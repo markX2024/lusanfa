@@ -12,7 +12,8 @@
       "微服务"
     ],
     "date": "2019-01-05",
-    "filename": "ddd-beyond-crud.json"
+    "filename": "ddd-beyond-crud.json",
+    "category": "架构"
   },
   {
     "slug": "domain-object-diff",
@@ -27,7 +28,8 @@
       "架构"
     ],
     "date": "2019-03-09",
-    "filename": "domain-object-diff.md"
+    "filename": "domain-object-diff.md",
+    "category": "架构"
   },
   {
     "slug": "三角恒等式大全与完整推导",
@@ -38,7 +40,8 @@
       "三角学"
     ],
     "date": "2019-05-20",
-    "filename": "三角恒等式大全与完整推导.md"
+    "filename": "三角恒等式大全与完整推导.md",
+    "category": "数学"
   },
   {
     "slug": "数学符号大全",
@@ -49,7 +52,8 @@
       "符号"
     ],
     "date": "2019-05-22",
-    "filename": "数学符号大全.md"
+    "filename": "数学符号大全.md",
+    "category": "数学"
   },
   {
     "slug": "极限-导数-虚数",
@@ -60,7 +64,8 @@
       "微积分"
     ],
     "date": "2019-05-16",
-    "filename": "极限-导数-虚数.md"
+    "filename": "极限-导数-虚数.md",
+    "category": "数学"
   },
   {
     "slug": "极限求解方法全场景手册v2",
@@ -71,7 +76,8 @@
       "微积分"
     ],
     "date": "2019-05-18",
-    "filename": "极限求解方法全场景手册V2.md"
+    "filename": "极限求解方法全场景手册V2.md",
+    "category": "数学"
   },
   {
     "slug": "消去零因子本质极简",
@@ -81,7 +87,8 @@
       "数学"
     ],
     "date": "2019-05-06",
-    "filename": "消去零因子本质极简.md"
+    "filename": "消去零因子本质极简.md",
+    "category": "数学"
   },
   {
     "slug": "高等数学笔记",
@@ -92,7 +99,8 @@
       "高数"
     ],
     "date": "2019-05-04",
-    "filename": "高等数学笔记.md"
+    "filename": "高等数学笔记.md",
+    "category": "数学"
   },
   {
     "slug": "高等数学-上册-核心定义大全",
@@ -103,7 +111,8 @@
       "高数"
     ],
     "date": "2019-05-17",
-    "filename": "高等数学（上册）核心定义大全.md"
+    "filename": "高等数学（上册）核心定义大全.md",
+    "category": "数学"
   },
   {
     "slug": "高等数学-上册-核心梳理",
@@ -114,7 +123,8 @@
       "高数"
     ],
     "date": "2019-05-11",
-    "filename": "高等数学（上册）核心梳理.md"
+    "filename": "高等数学（上册）核心梳理.md",
+    "category": "数学"
   },
   {
     "slug": "高等数学-下册-核心定义大全",
@@ -125,7 +135,8 @@
       "高数"
     ],
     "date": "2019-05-07",
-    "filename": "高等数学（下册）核心定义大全.md"
+    "filename": "高等数学（下册）核心定义大全.md",
+    "category": "数学"
   },
   {
     "slug": "高等数学-下册-核心梳理",
@@ -136,7 +147,8 @@
       "高数"
     ],
     "date": "2019-05-26",
-    "filename": "高等数学（下册）核心梳理.md"
+    "filename": "高等数学（下册）核心梳理.md",
+    "category": "数学"
   },
   {
     "slug": "agent-json输出丢失分析-91c5",
@@ -147,7 +159,8 @@
       "AI"
     ],
     "date": "2024-12-10",
-    "filename": "Agent/Agent JSON输出丢失分析.md"
+    "filename": "Agent/Agent JSON输出丢失分析.md",
+    "category": "Agent"
   },
   {
     "slug": "agent技术脉络-4b55",
@@ -158,7 +171,8 @@
       "AI"
     ],
     "date": "2024-12-10",
-    "filename": "Agent/Agent技术脉络.md"
+    "filename": "Agent/Agent技术脉络.md",
+    "category": "Agent"
   },
   {
     "slug": "agent测评体系-4c7d",
@@ -169,7 +183,8 @@
       "AI"
     ],
     "date": "2024-12-10",
-    "filename": "Agent/Agent测评体系.md"
+    "filename": "Agent/Agent测评体系.md",
+    "category": "Agent"
   },
   {
     "slug": "agent知识库构建实战-临床试验场景-c386",
@@ -180,7 +195,8 @@
       "AI"
     ],
     "date": "2024-12-10",
-    "filename": "Agent/Agent知识库构建实战-临床试验场景.md"
+    "filename": "Agent/Agent知识库构建实战-临床试验场景.md",
+    "category": "Agent"
   },
   {
     "slug": "harness工程化外壳-b613",
@@ -191,7 +207,8 @@
       "AI"
     ],
     "date": "2026-01-10",
-    "filename": "Agent/Harness工程化外壳.md"
+    "filename": "Agent/Harness工程化外壳.md",
+    "category": "Agent"
   },
   {
     "slug": "lora低秩微调技术全解-e6ad",
@@ -202,7 +219,8 @@
       "AI"
     ],
     "date": "2025-03-03",
-    "filename": "大模型/LoRA低秩微调技术全解.md"
+    "filename": "大模型/LoRA低秩微调技术全解.md",
+    "category": "大模型"
   },
   {
     "slug": "位置编码原理深度推导-9821",
@@ -213,7 +231,8 @@
       "AI"
     ],
     "date": "2025-03-03",
-    "filename": "大模型/位置编码原理深度推导.md"
+    "filename": "大模型/位置编码原理深度推导.md",
+    "category": "大模型"
   },
   {
     "slug": "大模型底层数学原理-近似度与幻觉-4049",
@@ -224,7 +243,8 @@
       "AI"
     ],
     "date": "2025-03-03",
-    "filename": "大模型/大模型底层数学原理-近似度与幻觉.md"
+    "filename": "大模型/大模型底层数学原理-近似度与幻觉.md",
+    "category": "大模型"
   },
   {
     "slug": "大模型数学原理全流程手算-3453",
@@ -235,7 +255,8 @@
       "AI"
     ],
     "date": "2025-03-03",
-    "filename": "大模型/大模型数学原理全流程手算.md"
+    "filename": "大模型/大模型数学原理全流程手算.md",
+    "category": "大模型"
   },
   {
     "slug": "词嵌入与混合检索体系-dc40",
@@ -246,7 +267,8 @@
       "AI"
     ],
     "date": "2025-03-03",
-    "filename": "大模型/词嵌入与混合检索体系.md"
+    "filename": "大模型/词嵌入与混合检索体系.md",
+    "category": "大模型"
   },
   {
     "slug": "生成式AI全景地图",
@@ -258,7 +280,8 @@
       "生成式AI"
     ],
     "date": "2025-12-10",
-    "filename": "大模型/生成式AI全景地图.md"
+    "filename": "大模型/生成式AI全景地图.md",
+    "category": "大模型"
   },
   {
     "slug": "AI-Agents思考.md",
@@ -269,6 +292,7 @@
       "AI"
     ],
     "date": "2026-10-03",
-    "filename": "Agent/AI-Agents思考.md"
+    "filename": "Agent/AI-Agents思考.md",
+    "category": "Agent"
   }
 ]

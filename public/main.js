@@ -74,14 +74,26 @@
         var catTabs = document.getElementById('cat-tabs');
         if (!container) return;
 
-        var CAT_ORDER = ['数学', '大模型', 'Agent', '架构'];
+        var CAT_LIST = ['数学', '大模型', 'Agent', '架构'];
+        try {
+            var cr = await fetch('public/posts/categories.json');
+            if (cr.ok) CAT_LIST = await cr.json();
+        } catch (e) {}
 
         function inferCategory(p) {
+            if (p.category && CAT_LIST.indexOf(p.category) >= 0) return p.category;
             var tags = p.tags || [];
-            for (var i = 0; i < CAT_ORDER.length - 1; i++) {
-                if (tags.indexOf(CAT_ORDER[i]) >= 0) return CAT_ORDER[i];
+            for (var i = 0; i < CAT_LIST.length; i++) {
+                if (tags.indexOf(CAT_LIST[i]) >= 0) return CAT_LIST[i];
             }
-            return '架构';
+            return CAT_LIST.length > 0 ? CAT_LIST[CAT_LIST.length - 1] : '';
+        }
+
+        if (catTabs) {
+            catTabs.innerHTML = '<button class="cat-tab on" data-cat="">全部</button>' +
+                CAT_LIST.map(function (c) {
+                    return '<button class="cat-tab" data-cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+                }).join('');
         }
 
         var allPosts = await loadPosts();

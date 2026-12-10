@@ -7,14 +7,25 @@ const ROOT = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const POSTS_DIR = path.join(PUBLIC_DIR, 'posts');
 const INDEX_FILE = path.join(POSTS_DIR, 'index.json');
+const CATS_FILE = path.join(POSTS_DIR, 'categories.json');
 
 if (!fs.existsSync(POSTS_DIR)) fs.mkdirSync(POSTS_DIR, { recursive: true });
 if (!fs.existsSync(INDEX_FILE)) fs.writeFileSync(INDEX_FILE, '[]', 'utf8');
+if (!fs.existsSync(CATS_FILE)) fs.writeFileSync(CATS_FILE, JSON.stringify(['数学', '大模型', 'Agent', '架构']), 'utf8');
 
 const app = express();
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+
+function readCategories() {
+    try { return JSON.parse(fs.readFileSync(CATS_FILE, 'utf8')); }
+    catch (e) { return ['架构']; }
+}
+
+function writeCategories(cats) {
+    fs.writeFileSync(CATS_FILE, JSON.stringify(cats), 'utf8');
+}
 app.use('/admin/static', express.static(path.join(__dirname)));
 
 function readIndex() {
@@ -98,6 +109,50 @@ app.get('/admin/dashboard.html', (req, res) => {
 app.use(express.static(ROOT));
 app.use('/public', express.static(PUBLIC_DIR));
 
+
+app.get('/api/categories', (req, res) => {
+    res.json(readCategories());
+});
+
+app.post('/api/categories', (req, res) => {
+    const { name } = req.body;
+    if (!name || !name.trim()) return res.status(400).json({ error: 'name required' });
+    const cats = readCategories();
+    const trimmed = name.trim();
+    if (cats.indexOf(trimmed) >= 0) return res.json({ success: true, categories: cats });
+    cats.push(trimmed);
+    writeCategories(cats);
+    res.json({ success: true, categories: cats });
+});
+
+app.put('/api/categories/:oldName', (req, res) => {
+    const { name } = req.body;
+    if (!name || !name.trim()) return res.status(400).json({ error: 'name required' });
+    const cats = readCategories();
+    const oldName = decodeURIComponent(req.params.oldName);
+    const idx = cats.indexOf(oldName);
+    if (idx === -1) return res.status(404).json({ error: 'not found' });
+    cats[idx] = name.trim();
+    writeCategories(cats);
+    const index = readIndex();
+    index.forEach(p => { if (p.category === oldName) p.category = name.trim(); });
+    writeIndex(index);
+    res.json({ success: true, categories: cats });
+});
+
+app.delete('/api/categories/:name', (req, res) => {
+    const cats = readCategories();
+    const name = decodeURIComponent(req.params.name);
+    const idx = cats.indexOf(name);
+    if (idx === -1) return res.status(404).json({ error: 'not found' });
+    cats.splice(idx, 1);
+    writeCategories(cats);
+    const index = readIndex();
+    index.forEach(p => { if (p.category === name) p.category = null; });
+    writeIndex(index);
+    res.json({ success: true, categories: cats });
+});
+
 app.get('/api/posts', (req, res) => {
     const index = readIndex();
     const sorted = index.sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -116,12 +171,13 @@ app.get('/api/posts/:slug', (req, res) => {
         excerpt: meta.excerpt,
         tags: meta.tags,
         date: meta.date,
+        category: meta.category || null,
         content
     });
 });
 
 app.post('/api/posts', (req, res) => {
-    const { title, excerpt, content, tags, slug, date } = req.body;
+    const { title, excerpt, content, tags, slug, date, category } = req.body;
     if (!title || !content) {
         return res.status(400).json({ error: 'title and content are required' });
     }
@@ -145,6 +201,7 @@ app.post('/api/posts', (req, res) => {
         title,
         excerpt: excerpt || content.slice(0, 100),
         tags: finalTags,
+        category: category || '架构',
         date: finalDate,
         filename
     });
@@ -162,7 +219,7 @@ app.put('/api/posts/:slug', (req, res) => {
     const isMd = meta.filename.endsWith('.md');
     const contentPath = path.join(POSTS_DIR, meta.filename);
 
-    const { title, excerpt, content, tags } = req.body;
+    const { title, excerpt, content, tags, category } = req.body;
     const finalTags = Array.isArray(tags) ? tags : (tags ? String(tags).split(',').map(t => t.trim()).filter(Boolean) : []);
 
     if (content !== undefined && content !== null) {
@@ -185,6 +242,7 @@ app.put('/api/posts/:slug', (req, res) => {
         title: title || meta.title,
         excerpt: excerpt !== undefined ? excerpt : meta.excerpt,
         tags: finalTags,
+        category: category !== undefined ? category : meta.category,
         date: meta.date,
         filename: meta.filename
     };

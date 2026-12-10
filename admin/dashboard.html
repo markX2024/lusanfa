@@ -56,6 +56,64 @@
         .btn-secondary:hover { background: #d1d5db; }
         .btn-sm { padding: 6px 14px; font-size: 0.85rem; }
 
+        .cat-manager {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .cat-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            min-height: 40px;
+        }
+        .cat-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: #eef2ff;
+            color: #3730a3;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .cat-chip .rename-input {
+            border: none;
+            background: transparent;
+            color: #3730a3;
+            font-size: 0.85rem;
+            width: 80px;
+            outline: none;
+        }
+        .cat-chip button {
+            background: transparent;
+            border: none;
+            color: #3730a3;
+            cursor: pointer;
+            padding: 0 2px;
+            font-size: 0.9rem;
+            opacity: 0.6;
+        }
+        .cat-chip button:hover { opacity: 1; }
+        .cat-chip .del-btn { color: #dc2626; }
+        .cat-add-row {
+            display: flex;
+            gap: 10px;
+        }
+        .cat-add-row input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .cat-add-row input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
         .posts-table {
             width: 100%;
             background: #fff;
@@ -261,7 +319,18 @@
             <button class="btn btn-primary" onclick="openCreateModal(1)">+ New Post</button>
         </div>
 
-        <div id="posts-container">
+        <div class="toolbar" style="margin-top:32px;">
+            <h2 style="font-size:1.2rem;">Categories</h2>
+        </div>
+        <div class="cat-manager">
+            <div class="cat-list" id="cat-list">Loading...</div>
+            <div class="cat-add-row">
+                <input type="text" id="new-cat-input" placeholder="New category name...">
+                <button class="btn btn-primary btn-sm" onclick="addCategory()">Add</button>
+            </div>
+        </div>
+
+        <div id="posts-container" style="margin-top:32px;">
             <p style="color:#6b7280;">Loading...</p>
         </div>
     </div>
@@ -301,6 +370,13 @@
                     <input type="text" id="post-tags" placeholder="e.g. tech, java, tutorial">
                 </div>
 
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="post-category"></select>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label>Content (Markdown) *</label>
                     <div class="tabs">
@@ -328,8 +404,129 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         const API = '/api/posts';
+        const CATS_API = '/api/categories';
+
+        let currentCats = [];
 
         document.getElementById('post-date').valueAsDate = new Date();
+
+        async function loadCategories() {
+            try {
+                const res = await fetch(CATS_API);
+                currentCats = await res.json();
+            } catch (e) {
+                currentCats = [];
+            }
+            renderCategorySelect();
+            renderCategoryList();
+        }
+
+        function renderCategorySelect(selected) {
+            const sel = document.getElementById('post-category');
+            if (!sel) return;
+            sel.innerHTML = currentCats.map(c =>
+                '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>'
+            ).join('');
+            if (selected !== undefined && currentCats.indexOf(selected) >= 0) {
+                sel.value = selected;
+            }
+        }
+
+        function renderCategoryList() {
+            const box = document.getElementById('cat-list');
+            if (!box) return;
+            if (currentCats.length === 0) {
+                box.innerHTML = '<span style="color:#9ca3af;font-size:0.85rem;">No categories yet</span>';
+                return;
+            }
+            box.innerHTML = currentCats.map((c, i) =>
+                '<span class="cat-chip">' +
+                    '<span class="cat-name">' + escapeHtml(c) + '</span>' +
+                    '<button title="Rename" onclick="startRename(' + i + ')">✎</button>' +
+                    '<button class="del-btn" title="Delete" onclick="deleteCategory(\'' + encodeURIComponent(c) + '\')">✕</button>' +
+                '</span>'
+            ).join('');
+        }
+
+        async function addCategory() {
+            const input = document.getElementById('new-cat-input');
+            const name = input.value.trim();
+            if (!name) return;
+            try {
+                const res = await fetch(CATS_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    currentCats = data.categories;
+                    input.value = '';
+                    renderCategorySelect();
+                    renderCategoryList();
+                    showToast('Category added', 'success');
+                }
+            } catch (e) { showToast('Error', 'error'); }
+        }
+
+        async function renameCategory(oldName, newName) {
+            if (!newName || !newName.trim() || oldName === newName.trim()) {
+                renderCategoryList();
+                return;
+            }
+            try {
+                const res = await fetch(CATS_API + '/' + encodeURIComponent(oldName), {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: newName.trim() })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    currentCats = data.categories;
+                    renderCategorySelect();
+                    renderCategoryList();
+                    loadPosts();
+                    showToast('Renamed', 'success');
+                }
+            } catch (e) { showToast('Error', 'error'); renderCategoryList(); }
+        }
+
+        function startRename(idx) {
+            const box = document.getElementById('cat-list');
+            const chip = box.querySelectorAll('.cat-chip')[idx];
+            const oldName = currentCats[idx];
+            chip.innerHTML =
+                '<input class="rename-input" value="' + escapeHtml(oldName) + '" id="rename-' + idx + '">' +
+                '<button onclick="commitRename(' + idx + ')">✓</button>' +
+                '<button onclick="renderCategoryList()">✕</button>';
+            const input = document.getElementById('rename-' + idx);
+            input.focus();
+            input.select();
+            input.addEventListener('keydown', e => {
+                if (e.key === 'Enter') commitRename(idx);
+                if (e.key === 'Escape') renderCategoryList();
+            });
+        }
+
+        function commitRename(idx) {
+            const input = document.getElementById('rename-' + idx);
+            if (input) renameCategory(currentCats[idx], input.value);
+        }
+
+        async function deleteCategory(name) {
+            if (!confirm('Delete category "' + name + '"? Posts in this category will be uncategorized.')) return;
+            try {
+                const res = await fetch(CATS_API + '/' + name, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    currentCats = data.categories;
+                    renderCategorySelect();
+                    renderCategoryList();
+                    loadPosts();
+                    showToast('Deleted', 'success');
+                }
+            } catch (e) { showToast('Error', 'error'); }
+        }
 
         async function loadPosts() {
             const container = document.getElementById('posts-container');
@@ -372,6 +569,9 @@
             document.getElementById('post-form').reset();
             document.getElementById('edit-slug').value = '';
             document.getElementById('post-date').valueAsDate = new Date();
+            if (currentCats.length > 0) {
+                document.getElementById('post-category').value = currentCats[0];
+            }
             document.getElementById('modal-overlay').classList.add('active');
         }
 
@@ -386,6 +586,11 @@
                 document.getElementById('post-date').value = post.date;
                 document.getElementById('post-excerpt').value = post.excerpt || '';
                 document.getElementById('post-tags').value = (post.tags || []).join(', ');
+                if (post.category && currentCats.indexOf(post.category) >= 0) {
+                    document.getElementById('post-category').value = post.category;
+                } else if (currentCats.length > 0) {
+                    document.getElementById('post-category').value = currentCats[0];
+                }
                 document.getElementById('post-content').value = post.content;
                 document.getElementById('modal-overlay').classList.add('active');
             } catch (e) {
@@ -406,6 +611,7 @@
                 date: document.getElementById('post-date').value,
                 excerpt: document.getElementById('post-excerpt').value,
                 tags: document.getElementById('post-tags').value,
+                category: document.getElementById('post-category').value,
                 content: document.getElementById('post-content').value
             };
 
@@ -470,6 +676,7 @@
             if (e.target === this) closeModal();
         });
 
+        loadCategories();
         loadPosts();
     </script>
 </body>
