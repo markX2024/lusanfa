@@ -1109,6 +1109,8 @@
         btn.parentNode.insertBefore(wrapper, btn);
         wrapper.appendChild(btn);
 
+        function encUrl(p) { return encodeURI(p); }
+
         var dropdown = document.createElement('div');
         dropdown.className = 'theme-dropdown';
         THEMES.forEach(function (t) {
@@ -1116,7 +1118,7 @@
             opt.className = 'theme-option';
             opt.setAttribute('data-theme', t.key == null ? '' : t.key);
             var thumbStyle = t.thumb.type === 'img'
-                ? 'background-image:url("' + t.thumb.value + '")'
+                ? 'background-image:url("' + encUrl(t.thumb.value) + '")'
                 : 'background:' + t.thumb.value;
             opt.innerHTML = '<span class="theme-option-thumb" style="' + thumbStyle + '"></span><span class="theme-option-label">' + t.label + '</span>' +
                 (t.seasonImages ? '<span class="theme-arrow">›</span>' : '<span class="dot"></span>');
@@ -1126,7 +1128,7 @@
                 var sub = document.createElement('div');
                 sub.className = 'theme-season-sub';
                 t.seasonImages.forEach(function (imgName) {
-                    var url = SEASON_PATH + imgName;
+                    var url = encUrl(SEASON_PATH + imgName);
                     var subOpt = document.createElement('div');
                     subOpt.className = 'theme-option theme-season-thumb';
                     subOpt.setAttribute('data-season-img', imgName);
